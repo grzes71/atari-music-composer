@@ -46,9 +46,14 @@ if TYPE_CHECKING:
 MAX_V2_INSTRUMENTS = 32
 MAX_V2_MACRO_STEPS = 8
 MAX_V2_CONSECUTIVE_COMMANDS = 4
-MAX_V2_OPCODE = 0x02
+MAX_V2_OPCODE = 0x04
 OPCODE_PROGRAM_CHANGE = 0x01
 OPCODE_GLIDE = 0x02
+# Arpeggio: [$00,$00,$03,audf] / [$00,$00,$04,audf] give the AUDF of the first / second extra
+# chord note. The next note then cycles base, A, (B) one 50 Hz frame each.
+OPCODE_ARP_A = 0x03
+OPCODE_ARP_B = 0x04
+MAX_ARPEGGIO_NOTES = 2
 MACRO_NO_OFFSET = 0xFF
 MACRO_END_MARKER = 0x00
 
@@ -61,6 +66,27 @@ V2_SOA_ROWS = 12
 # Vibrato depth levels 1..5 map to a right shift of the note's divider (amplitude = N >> shift,
 # at least 1). Each level roughly doubles the pitch swing: ~13, ~27, ~54, ~108, ~216 cents.
 VIBRATO_DEPTH_SHIFTS = {1: 7, 2: 6, 3: 5, 4: 4, 5: 3}
+
+
+def normalize_arpeggio(offsets: Sequence[int]) -> Tuple[int, ...]:
+    """Return the extra chord notes (semitones) the v2 player cycles through.
+
+    A leading ``0`` (the played note itself) is dropped, so ``(0, 4, 7)`` and ``(4, 7)`` are
+    the same major chord. The player cycles at most two extra notes, each non-zero and within
+    -24..24 semitones; anything else raises ``ValueError``.
+    """
+    vals = tuple(int(v) for v in offsets)
+    if vals and vals[0] == 0:
+        vals = vals[1:]
+    if len(vals) > MAX_ARPEGGIO_NOTES:
+        raise ValueError(
+            f"arpeggio {tuple(offsets)!r} has {len(vals)} extra notes; the player cycles at most "
+            f"{MAX_ARPEGGIO_NOTES} (e.g. (0, 4, 7))"
+        )
+    for v in vals:
+        if v == 0 or not (-24 <= v <= 24):
+            raise ValueError(f"arpeggio {tuple(offsets)!r}: extra notes must be non-zero and in -24..24")
+    return vals
 
 
 def vibrato_cfg_byte(depth: int, rate_frames: int) -> int:
@@ -184,6 +210,9 @@ class IRInstrument(BaseModel):
     macro: Optional[List[IRMacroStep]] = None
     pitch_envelope: Optional[IRPitchEnvelope] = None
     vibrato: Optional[IRVibrato] = None
+    # v2: chord arpeggio in semitones over every note (a leading 0 is allowed and ignored);
+    # a note's own ``arpeggio_offsets`` win over it. See ``normalize_arpeggio``.
+    arpeggio: List[int] = Field(default_factory=list)
     behavior_id: Optional[str] = None
     vibrato_depth: int = 0
     vibrato_speed: int = 0
@@ -213,6 +242,7 @@ class IRInstrument(BaseModel):
         macro_steps: Optional[List[IRMacroStep]] = None
         pitch_env: Optional[IRPitchEnvelope] = None
         vibrato: Optional[IRVibrato] = None
+        arpeggio: List[int] = []
         beh_id: Optional[str] = profile.behavior_id
         if behavior is not None:
             beh_id = behavior.behavior_id
@@ -226,6 +256,10 @@ class IRInstrument(BaseModel):
                 pitch_env = IRPitchEnvelope.from_spec(behavior.pitch_envelope)
             if behavior.vibrato is not None:
                 vibrato = IRVibrato.from_spec(behavior.vibrato)
+            # Only a playable tier carries its arpeggio onto the player; a deferred or WAV-only
+            # behavior keeps the static profile, as before.
+            if behavior.arpeggio_offsets and behavior.required_runtime_tier == "core_v2_iter2":
+                arpeggio = list(behavior.arpeggio_offsets)
 
         hc = profile.hardware_constraints
         audctl_bits = int(hc.required_audctl_bits) if hc.required_audctl_bits else None
@@ -238,6 +272,7 @@ class IRInstrument(BaseModel):
             macro=macro_steps,
             pitch_envelope=pitch_env,
             vibrato=vibrato,
+            arpeggio=arpeggio,
             behavior_id=beh_id,
             is_16bit=(hc.divider_mode in ("16bit_ch12", "16bit_ch34")),
             audctl=audctl_bits,
@@ -261,6 +296,8 @@ class IRNote(BaseModel):
     # v2: glide into this note from the channel's previous note, moving the divider by
     # this many AUDF units per frame (0 = no glide). Emitted as an OPCODE_GLIDE command.
     glide_rate: int = Field(default=0, ge=0, le=255)
+    # v2: chord arpeggio for this note only, in semitones (overrides the instrument's).
+    # Emitted as OPCODE_ARP_A/ARP_B commands; see ``normalize_arpeggio``.
     arpeggio_offsets: List[int] = Field(default_factory=list)
     pending_program_changes: Tuple[int, ...] = ()
 
@@ -835,6 +872,8 @@ def song_requires_v2(song: IRSong) -> List[str]:
             reasons.append(f"instrument {inst.name!r} carries a v2 pitch envelope")
         if inst.vibrato is not None:
             reasons.append(f"instrument {inst.name!r} carries a v2 vibrato")
+        if inst.arpeggio:
+            reasons.append(f"instrument {inst.name!r} carries a v2 arpeggio")
 
     init_ch = resolve_initial_channel_instruments(song)
     id_to_index = {inst.id: idx for idx, inst in enumerate(song.instruments)}
@@ -848,6 +887,8 @@ def song_requires_v2(song: IRSong) -> List[str]:
             for note in pat.tracks.get(ch, []):
                 if note.glide_rate and not note.is_rest:
                     reasons.append(f"channel {ch} contains glide notes")
+                if note.arpeggio_offsets and not note.is_rest:
+                    reasons.append(f"channel {ch} contains arpeggio notes")
                 if note.pending_program_changes:
                     reasons.append(f"channel {ch} contains explicit PROGRAM_CHANGE commands")
                     non_legacy_used.update(
@@ -1040,6 +1081,20 @@ def plan_v2_pattern_streams(
                 if note.glide_rate and not note.is_rest and audf != 0:
                     rate = int(note.glide_rate)
                     events.append(("cmd", (0x00, 0x00, OPCODE_GLIDE, rate), f"GLIDE rate={rate}"))
+                if audf != 0 and vol != 0 and not unpitched_perc and not (song.uses_16bit_bass and ch == 1):
+                    note_inst = inst_by_id.get(note.instrument_id)
+                    arp = note.arpeggio_offsets or (note_inst.arpeggio if note_inst else [])
+                    if arp:
+                        dist = note_distortion(note, inst_by_id)
+                        for opcode, semis in zip((OPCODE_ARP_A, OPCODE_ARP_B), normalize_arpeggio(arp)):
+                            arp_audf = max(1, note_audf_8bit(
+                                midi_pitch_to_frequency(midi_val + semis), dist,
+                                audctl=audctl_val, channel=ch,
+                            ))
+                            events.append((
+                                "cmd", (0x00, 0x00, opcode, arp_audf),
+                                f"ARP{'A' if opcode == OPCODE_ARP_A else 'B'} {semis:+d} audf={arp_audf}",
+                            ))
                 events.append(("note", (audf, dur, vol), comment))
             events.append(("end", (0xFF,), "end of track"))
             ch_dict[ch] = events

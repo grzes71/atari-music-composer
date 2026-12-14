@@ -24,7 +24,7 @@ pytestmark = [pytest.mark.core, pytest.mark.audio]
 
 def test_player_budget_limit_and_check_exclusive() -> None:
     """Verify exact < 2048 B boundary and PlayerSizeError behavior."""
-    assert PLAYER_SIZE_LIMIT_BYTES == 2048
+    assert PLAYER_SIZE_LIMIT_BYTES == 2560
     assert PLAYER_SIZE_BUDGETS["current_envelope_2KB"] == PLAYER_SIZE_LIMIT_BYTES
     assert "player" in PLAYER_SIZE_LIMIT_SCOPE.lower()
     assert player_size_limit_ok(PLAYER_SIZE_LIMIT_BYTES - 1) is True

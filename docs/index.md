@@ -43,7 +43,7 @@ Core capabilities:
 | Frame timing | PAL VBLANK, 50 Hz register frames |
 | Base clocks | 64 kHz (`PAL/28` ≈ 63921 Hz), 15 kHz (`PAL/114` ≈ 15696 Hz); 1.79 MHz available for CH1/CH3 |
 | Target machine | Atari 800 XL / 65 XE — official MOS 6502 instruction set only (no 65C02/65816) |
-| Player budget | < 2048 bytes of player code + state (measured: 1785 B) |
+| Player budget | < 2560 bytes of player code + state (measured: 2017 B) |
 | XEX memory bounds | All load segments strictly within `$0400–$BFFF`, mutually disjoint |
 
 See the [Glossary](reference/glossary.md) and [Technical Limitations](reference/limitations.md) for the

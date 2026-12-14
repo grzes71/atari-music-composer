@@ -236,13 +236,24 @@ def test_behavior_tier_and_static_profile_separation() -> None:
         arpeggio_offsets=(0, 4, 7),
     )
     assert arp_beh.required_runtime_tier == "experimental_deferred"
+    # The v2 player plays an arpeggio from tier core_v2_iter2 on, with at most two extra notes
+    played = InstrumentBehavior(
+        behavior_id="arp_v2", required_runtime_tier="core_v2_iter2", arpeggio_offsets=(0, 4, 7)
+    )
+    assert played.arpeggio_offsets == (0, 4, 7)
+    for tier in ("core_v1", "core_v2_iter1"):
+        with pytest.raises(ValidationError):
+            InstrumentBehavior(behavior_id="arp_old", required_runtime_tier=tier, arpeggio_offsets=(0, 4, 7))
+    for bad in ((0, 4, 7, 12), (4, 0), (0, 0)):
+        with pytest.raises(ValidationError):
+            InstrumentBehavior(behavior_id="arp_bad", required_runtime_tier="core_v2_iter2", arpeggio_offsets=bad)
 
 
 def test_default_catalog_loads_from_any_cwd_with_verified_provenance(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
     catalog = load_instrument_catalog(bank_dir=BANK_DIR)
     assert catalog.schema_id == CATALOG_SCHEMA_ID
-    assert len(catalog.instruments) == 29
+    assert len(catalog.instruments) == 31
     assert len(catalog.behaviors) >= 8
 
     # Deterministic JSON serialization round-trip
@@ -331,7 +342,7 @@ def test_catalog_importlib_resources_fallback_without_repo_root(
     cat_none = load_instrument_catalog()
     cat_default = load_instrument_catalog(DEFAULT_CATALOG_PATH)
     assert cat_none.to_deterministic_json() == cat_default.to_deterministic_json()
-    assert len(cat_none.instruments) == 29
+    assert len(cat_none.instruments) == 31
 
     with pytest.raises(CatalogError) as exc_missing:
         load_instrument_catalog(tmp_path / "missing.json")

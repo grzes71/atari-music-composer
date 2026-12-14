@@ -65,7 +65,10 @@ PLAYER_ZERO_PAGE_BYTES = 10
 #: the proxy stopped being equivalent when the C1 per-channel modulation grew the player; the
 #: whole-file rule was removed on 2026-10-09 (see ``HISTORY.md``) and nothing replaced it, because
 #: no byte budget on the file was ever justified by the hardware.
-PLAYER_SIZE_LIMIT_BYTES = 2048
+#:
+#: Raised from 2048 to 2560 bytes (2.5 KB) on 2026-12-14 at the maintainer's request, to make
+#: room for arpeggios after vibrato and glide brought the player to 2017 bytes.
+PLAYER_SIZE_LIMIT_BYTES = 2560
 
 #: What ``PLAYER_SIZE_LIMIT_BYTES`` does and does not bound. Written down once, here, because the
 #: four quantities below are easy to conflate and only the first is a policy limit:
@@ -86,7 +89,7 @@ PLAYER_SIZE_LIMIT_SCOPE = (
 #: Budget reference table. ``current_envelope_2KB`` is defined from ``PLAYER_SIZE_LIMIT_BYTES``
 #: so the two cannot drift.
 PLAYER_SIZE_BUDGETS = {
-    "current_envelope_2KB": PLAYER_SIZE_LIMIT_BYTES,
+    "current_envelope_2KB": PLAYER_SIZE_LIMIT_BYTES,  # historical key name; the limit is now 2.5 KB
     "hypothetical_4KB": 4096,
     "atari_minimum_free_ram_16KB": 16384,
 }
@@ -99,8 +102,8 @@ class PlayerSizeError(ValueError):
 def player_size_limit_ok(assembled_bytes: int) -> bool:
     """The single statement of the player-size policy: **strictly** below the limit.
 
-    Exclusive by construction, so ``2047`` is ``True`` and ``2048`` is ``False``. Every caller
-    that needs to know whether a player fits asks here rather than comparing against 2048
+    Exclusive by construction, so ``2559`` is ``True`` and ``2560`` is ``False``. Every caller
+    that needs to know whether a player fits asks here rather than comparing against 2560
     itself, so the boundary is stated once and cannot drift between callers.
     """
     return int(assembled_bytes) < PLAYER_SIZE_LIMIT_BYTES
@@ -113,7 +116,7 @@ def check_player_size(assembled_bytes: int) -> int:
     ------
     PlayerSizeError
         When the player is at or above the limit. The message names both numbers, because the
-        boundary is exclusive and "2048 > 2048" is the kind of thing that reads like a bug.
+        boundary is exclusive and "2560 > 2560" is the kind of thing that reads like a bug.
     """
     size = int(assembled_bytes)
     if not player_size_limit_ok(size):

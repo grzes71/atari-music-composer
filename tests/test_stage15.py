@@ -360,14 +360,14 @@ class TestPlayer:
     # -- the player-size limit -------------------------------------------------------------
     #
     # The project's one hard binary limit bounds the *player*, not the complete XEX file. It is
-    # exclusive: 2047 passes, 2048 fails. These tests are the enforcement of that policy.
+    # exclusive: 2559 passes, 2560 fails. These tests are the enforcement of that policy.
 
     @pytest.mark.core
     @pytest.mark.audio
     def test_the_player_size_limit_is_exclusive(self) -> None:
-        """2047 passes and 2048 fails — the boundary is ``<``, never ``<=``."""
+        """2559 passes and 2560 fails — the boundary is ``<``, never ``<=``."""
         limit = stage15.PLAYER_SIZE_LIMIT_BYTES
-        assert limit == 2048
+        assert limit == 2560
         assert stage15.player_size_limit_ok(limit - 1) is True
         assert stage15.player_size_limit_ok(limit) is False
         assert stage15.player_size_limit_ok(limit + 1) is False
@@ -375,7 +375,7 @@ class TestPlayer:
 
     @pytest.mark.core
     @pytest.mark.audio
-    def test_the_player_size_check_accepts_2047_and_refuses_2048(self) -> None:
+    def test_the_player_size_check_accepts_limit_minus_1_and_refuses_the_limit(self) -> None:
         limit = stage15.PLAYER_SIZE_LIMIT_BYTES
         assert stage15.check_player_size(limit - 1) == limit - 1
 

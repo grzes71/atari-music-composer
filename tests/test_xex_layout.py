@@ -384,7 +384,7 @@ class TestRealBuilds:
 # ---------------------------------------------------------------------------
 @needs_mads
 class TestPlayerSizeLimit:
-    """The strict ``< 2048`` rule, exercised through the build's own validation.
+    """The strict ``< 2560`` rule, exercised through the build's own validation.
 
     The assembled player is 1144 bytes and cannot be grown to the boundary on demand, so only
     the *measurement* is controlled here; everything after it is real — MADS assembles the
@@ -394,25 +394,25 @@ class TestPlayerSizeLimit:
     def test_the_real_player_passes(self, tmp_path: Path) -> None:
         assert _build(tmp_path, 0x6000, 0x8000).exists()
 
-    def test_a_player_of_exactly_2048_bytes_is_refused(self, tmp_path: Path, monkeypatch) -> None:
-        monkeypatch.setattr(player_budget, "measure_player_size", lambda *a, **k: 2048)
+    def test_a_player_of_exactly_2560_bytes_is_refused(self, tmp_path: Path, monkeypatch) -> None:
+        monkeypatch.setattr(player_budget, "measure_player_size", lambda *a, **k: 2560)
         out = tmp_path / "over.xex"
         with pytest.raises(player_budget.PlayerSizeError) as excinfo:
             _build(tmp_path, 0x6000, 0x8000, name="over")
-        assert "2048" in str(excinfo.value)
+        assert "2560" in str(excinfo.value)
         assert "exclusive" in str(excinfo.value)
         assert not out.exists(), "an over-limit player must not leave a binary behind"
 
-    def test_a_player_of_2047_bytes_passes_when_the_layout_is_valid(
+    def test_a_player_of_2559_bytes_passes_when_the_layout_is_valid(
         self, tmp_path: Path, monkeypatch
     ) -> None:
-        monkeypatch.setattr(player_budget, "measure_player_size", lambda *a, **k: 2047)
+        monkeypatch.setattr(player_budget, "measure_player_size", lambda *a, **k: 2559)
         assert _build(tmp_path, 0x6000, 0x8000, name="just_fits").exists()
 
     def test_the_limit_itself_is_strict(self) -> None:
-        assert player_budget.PLAYER_SIZE_LIMIT_BYTES == 2048
-        assert player_budget.player_size_limit_ok(2047) is True
-        assert player_budget.player_size_limit_ok(2048) is False
+        assert player_budget.PLAYER_SIZE_LIMIT_BYTES == 2560
+        assert player_budget.player_size_limit_ok(2559) is True
+        assert player_budget.player_size_limit_ok(2560) is False
 
 
 # ---------------------------------------------------------------------------

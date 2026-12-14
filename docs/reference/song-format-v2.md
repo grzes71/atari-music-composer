@@ -1,6 +1,6 @@
 # SONG_FORMAT_VERSION = 2 Binary & MADS Format Specification
 
-Scope: Stage C Iteration 1 plus vibrato and glide (`MAX_V2_INSTRUMENTS = 32`, `MAX_V2_MACRO_STEPS = 8`, `OPCODE_PROGRAM_CHANGE = $01`, `OPCODE_GLIDE = $02`).
+Scope: Stage C Iteration 1 plus vibrato, glide and arpeggio (`MAX_V2_INSTRUMENTS = 32`, `MAX_V2_MACRO_STEPS = 8`, `OPCODE_PROGRAM_CHANGE = $01`, `OPCODE_GLIDE = $02`, `OPCODE_ARP_A = $03`, `OPCODE_ARP_B = $04`).
 
 ## 1. Song Header (`6 B`)
 
@@ -60,13 +60,14 @@ Immediately after byte `$07` follow `12` contiguous Structure-of-Arrays (SoA) ro
 - Track byte stream grammar (endian-independent byte sequence terminated by `$FF`):
   - `$FF`: end of pattern track for this channel.
   - `b0 == $00` and `b1 == $00`: **4-byte extended command**:
-    `[$00, $00, opcode, param]` (`opcode = $01` -> `OPCODE_PROGRAM_CHANGE`, `param = inst_idx` in `0..N-1`; `opcode = $02` -> `OPCODE_GLIDE`, `param = rate` in `1..255`). Executes in `0` VBI ticks immediately before subsequent notes/rests.
+    `[$00, $00, opcode, param]` (`opcode = $01` -> `OPCODE_PROGRAM_CHANGE`, `param = inst_idx` in `0..N-1`; `opcode = $02` -> `OPCODE_GLIDE`, `param = rate` in `1..255`; `opcode = $03` / `$04` -> `OPCODE_ARP_A` / `OPCODE_ARP_B`, `param = audf` in `$01..$FE` of the first / second extra chord note). Executes in `0` VBI ticks immediately before subsequent notes/rests.
 
-## 4a. Vibrato and Glide (player behavior)
+## 4a. Arpeggio, Vibrato and Glide (player behavior)
 
-Per frame, on a sounding v2 channel, the divider is built as: note divider (or C1 octave pulse) + pitch envelope + glide + vibrato, then the transient macro may override it. Every addition saturates at `$00..$FF`.
+Per frame, on a sounding v2 channel, the divider is built as: note divider (or C1 octave pulse, or the current arpeggio note) + pitch envelope + glide + vibrato, then the transient macro may override it. Every addition saturates at `$00..$FF`.
 
 - **Glide** (`OPCODE_GLIDE`): applies to the next note or rest only. If that event is a sounding note and the channel has played a note before, the offset starts at `previous divider - new divider` (clamped to `-127..127`) and moves toward `0` by `rate` units per frame. The previous divider is the channel's last *sounding* note, so a rest in between does not break a glide. Not available on the 16-bit `CH1+CH2` pair.
+- **Arpeggio** (`OPCODE_ARP_A` / `OPCODE_ARP_B`): applies to the next note or rest only. On a sounding note the divider cycles `N, A, B` (or `N, A` without `ARP_B`), one frame each, starting with `N` on the onset frame. The exporter writes the commands from `IRNote.arpeggio_offsets`, or else from the instrument's `arpeggio` (semitones, a leading `0` is dropped, at most 2 extra notes), tuning each extra note with the same rule as the note itself. Not available on the 16-bit pair.
 - **Vibrato** (`inst_vib_cfg != 0`): at each onset `A = max(1, N >> shift)`; after `inst_vib_delay` frames the offset cycles through `0, A/2, A, A/2, 0, -A/2, -A, -A/2`, holding each step for `rate` frames (`rate = 1` gives 6.25 Hz). Because the amplitude scales with the divider, each depth level swings by about the same interval at any pitch: level 1..5 = shift 7..3 = about 13, 27, 54, 108 and 216 cents. Not available on the 16-bit pair.
   - Otherwise (`(b0, b1) != ($00, $00)` and `b0 != $FF`): **3-byte note/rest**:
     `[audf, duration_ticks, volume]` (`audf` `$00` = rest or `$01..$FE` note divider, `duration_ticks` `1..255`, `volume` `0..15`).
@@ -74,7 +75,7 @@ Per frame, on a sounding v2 channel, the divider is built as: note divider (or C
 ## 5. Validation & Known Limits
 
 1. **Exporter-Side Strict Validation (`validate_v2_track_bytes`, `_validate_and_build_v2_tables`)**:
-   - Enforces non-empty tracks ending with `$FF`, no bytes after `$FF`, no truncated 3-byte/4-byte records, valid opcodes (`$01`, `$02`), in-bounds `PROGRAM_CHANGE` `param` (`0..N-1`), `GLIDE` rate `1..255`, `<= 4` (`MAX_V2_CONSECUTIVE_COMMANDS`) consecutive commands before a note/rest, and at least one note/rest event per track.
+   - Enforces non-empty tracks ending with `$FF`, no bytes after `$FF`, no truncated 3-byte/4-byte records, valid opcodes (`$01..$04`), in-bounds `PROGRAM_CHANGE` `param` (`0..N-1`), `GLIDE` rate `1..255`, `ARP` AUDF `$01..$FE`, `<= 4` (`MAX_V2_CONSECUTIVE_COMMANDS`) consecutive commands before a note/rest, and at least one note/rest event per track.
    - `SONG_FORMAT_VERSION = 1` remains the default in `export_mads_asm()` and explicitly raises `FormatVersionError` when given v2 features (`> 4` instruments, active `is_v2` macros, `pitch_envelope`, `pending_program_changes`, `initial_channel_instruments`).
 2. **Player Runtime Guards (`src/atari_music/asm/player.asm`)**:
    - Refuses unsupported `format_version`, out-of-range `inst_count` (`0` or `> 32`), invalid `initial_ch_inst`, invalid opcodes, or out-of-bounds `PROGRAM_CHANGE` targets by muting cleanly.
@@ -86,7 +87,7 @@ Per frame, on a sounding v2 channel, the divider is built as: note divider (or C
 
 Measured with MADS (`tools/mads/mads.exe`) and `py65`:
 
-- **Code size (ROM)**: `2017 B` with vibrato and glide (`31 B` headroom under the `2048 B` limit; `1785 B` before them)
+- **Code size (ROM)**: `2017 B` with vibrato and glide (`543 B` headroom under the `2560 B` limit, raised from `2048 B` on 2026-12-14; `1785 B` before them)
 - **Zero Page**: `10 B` (`$80..$89`; zero collision with screen pointers `$8A..$8D`)
 - **BSS RAM**: `147 B` (`music_playing..tmp_m_audf`)
 - **VBI CPU cycles (`py65`)**:
@@ -106,6 +107,6 @@ Measured with MADS (`tools/mads/mads.exe`) and `py65`:
 - **Planned / Unimplemented targets**:
   - `TARGET_SAP_V1_PLANNED` and `TARGET_SAP_V2_ITER1_PLANNED` (`asap`, `is_implemented=False`) — emit `TARGET_NOT_IMPLEMENTED` warnings because CORE has no built-in SAP exporter.
 - **Deferred features (blocked on v2 Iter 1)**:
-  - Arpeggios, `experimental_deferred` (HPF XOR PWM `$02/$04`), 16-bit `CH3+CH4` (`$08`), and `wav_only` per-frame `volume_contour` during XEX export.
+  - `experimental_deferred` (HPF XOR PWM `$02/$04`), 16-bit `CH3+CH4` (`$08`), and `wav_only` per-frame `volume_contour` during XEX export.
   - When `arrange_ir_song()` promotes a legacy v1 song to v2 because another channel uses v2 features, legacy `vibrato_depth`/`vibrato_speed` on untouched v1 channels is cleared with an explicit `LEGACY_VIBRATO_STRIPPED_ON_V2_PROMOTION` warning diagnostic naming the affected channel, parameters, and reason (legacy vibrato is preserved untouched whenever the arrangement stays in v1).
 

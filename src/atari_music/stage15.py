@@ -2087,7 +2087,7 @@ def player_capabilities(asm_path: Path = DEFAULT_PLAYER_ASM) -> Dict[str, Any]:
 #: in ``write_pokey_registers``) bring it to 1144; Stage C Iter 1 (``SONG_FORMAT_VERSION = 2``
 #: dispatch, SoA instrument loader, ``PROGRAM_CHANGE``, Transient Macro Engine, and Pitch
 #: Envelope) brings it to 1785 bytes; delayed vibrato and per-note glide bring it to 2017
-#: bytes (31 bytes below the 2048-byte limit).
+#: bytes (the limit was then raised from 2048 to 2560 bytes).
 PLAYER_ASSEMBLED_BYTES_RECORDED = 2017
 PLAYER_ASSEMBLED_BYTES_METHOD = (
     "mads.exe tools/mads/mads.exe on a wrapper: org $6000 / player_start: icl '../player.asm'"
