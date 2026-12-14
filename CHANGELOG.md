@@ -1,6 +1,33 @@
 # CHANGELOG
 
 
+## v0.22.1 (2026-12-14)
+
+### Bug Fixes
+
+- **audio**: Tune Poly4 ($C0) notes for their 15-step period
+  ([`bebae3f`](https://github.com/grzes71/atari-music-composer/commit/bebae3f873642a4cb2a8962d4cdda01674be17a6))
+
+A $C0 note repeats every 15 divider periods, so it sounds at clock / (15 * (AUDF + M)). The frame
+  compiler and both exporters tuned it with the pure-tone formula clock / (2 * (AUDF + M)), which
+  plays it about 2.9 octaves low and pins most bass notes on $FE: a Poly4 stall divider, since 255
+  is a multiple of 3 and 5. In 5 of the 6 bundled 8-bit example songs, 51% to 100% of the bass
+  frames sat on $FE.
+
+- New ir.note_audf_8bit() and ir.note_distortion(): $C0 notes use pokey_hw.audf_for_poly4_8bit
+  (nearest non-stalling period); every other generator keeps the pure-tone tuning. - Used by the WAV
+  frame compiler, the v1 exporter, the v2 stream planner, the v1 frame simulator and the analysis
+  AUDF summary, so WAV and XEX agree. - find_pitch_range_issues() no longer flags Poly4 notes, which
+  reach ~17 Hz.
+
+The bundled examples now have no bass frames on $FE. lead_buzz_steady ($C0) is retuned too;
+  Experiment 30 heard it about 2.9 octaves low.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhnihGbsDVkrr4Z7oLo
+
+
 ## v0.22.0 (2026-12-14)
 
 ### Bug Fixes
