@@ -2,6 +2,12 @@
 
 <!-- AGENT INSTRUCTIONS: Prepend new entries directly below this comment. Use format ## [YYYY-MM-DD] - [Brief Title] followed by a bulleted list of technical changes with relative paths. -->
 
+## [2026-12-14] - Rhytmizer Drum Kit in the Catalog
+
+- Added eight v2 transient-macro instruments to [src/atari_music/instruments/catalog.json](src/atari_music/instruments/catalog.json) (`20 -> 28` profiles, `14 -> 22` behaviors): `rhytmizer_bass_drum`, `rhytmizer_snare`, `rhytmizer_claps`, `rhytmizer_accent_hihat`, `rhytmizer_tom_high`, `rhytmizer_tom_mid`, `rhytmizer_tom_low`, `rhytmizer_wood_block`. Each is a 50 Hz single-channel adaptation of the matching trace in `docs/reverse_engineering/instruments/`; bass drum and snare reuse the prototype variants from [RHYTMIZER_DRUM_PROTOTYPE_REPORT.md](RHYTMIZER_DRUM_PROTOTYPE_REPORT.md). Sounds held back by the 124 Hz pure-tone floor or a dropped second channel are marked `PLAYABLE_WITH_LIMITATION`.
+- Added [tests/test_rhytmizer_drum_kit_integration.py](tests/test_rhytmizer_drum_kit_integration.py) (catalog entries, source-envelope bounds, tom retuning, runtime v1/v2 rules, frame model, PROGRAM_CHANGE across the kit, WAV preview, py65 parity per drum and for the whole kit) and updated counts in [tests/test_instrument_catalog.py](tests/test_instrument_catalog.py).
+- Documented the kit in [docs/user-guide/instruments.md](docs/user-guide/instruments.md). `player.asm` is unchanged.
+
 ## [2026-11-24] - Embed Instrument Catalog and Player ASM in Package
 
 - Moved the SSOT instrument catalog from `data/instruments/catalog.json` to [src/atari_music/instruments/catalog.json](src/atari_music/instruments/catalog.json) and configured `[tool.setuptools.package-data]` in [pyproject.toml](pyproject.toml) (`"atari_music" = ["asm/*.asm"]`, `"atari_music.instruments" = ["catalog.json"]`).

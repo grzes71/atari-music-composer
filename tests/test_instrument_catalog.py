@@ -238,8 +238,7 @@ def test_default_catalog_loads_from_any_cwd_with_verified_provenance(tmp_path: P
     monkeypatch.chdir(tmp_path)
     catalog = load_instrument_catalog(bank_dir=BANK_DIR)
     assert catalog.schema_id == CATALOG_SCHEMA_ID
-    assert 14 <= len(catalog.instruments) <= 22
-    assert len(catalog.instruments) == 20
+    assert len(catalog.instruments) == 28
     assert len(catalog.behaviors) >= 8
 
     # Deterministic JSON serialization round-trip
@@ -249,7 +248,7 @@ def test_default_catalog_loads_from_any_cwd_with_verified_provenance(tmp_path: P
 
     # Query helpers
     perc = catalog.list_profiles(family="percussion")
-    assert len(perc) == 8
+    assert len(perc) == 16
     kick, kick_beh = catalog.resolve_profile_behavior("perc_kick_tight")
     assert kick.hardware_constraints.channels_allowed == (4,)
     assert kick_beh is not None and kick_beh.allow_per_note_switch is True
@@ -328,7 +327,7 @@ def test_catalog_importlib_resources_fallback_without_repo_root(
     cat_none = load_instrument_catalog()
     cat_default = load_instrument_catalog(DEFAULT_CATALOG_PATH)
     assert cat_none.to_deterministic_json() == cat_default.to_deterministic_json()
-    assert len(cat_none.instruments) == 20
+    assert len(cat_none.instruments) == 28
 
     with pytest.raises(CatalogError) as exc_missing:
         load_instrument_catalog(tmp_path / "missing.json")

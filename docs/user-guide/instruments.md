@@ -11,12 +11,12 @@ Instruments are defined in
 [`src/atari_music/instruments/catalog.json`](https://github.com/grzes71/atari-music-composer/blob/main/src/atari_music/instruments/catalog.json)
 (schema `atari-music/instrument-catalog/1`, catalog version `0.1.0`), validated by
 [`src/atari_music/instruments/catalog.py`](https://github.com/grzes71/atari-music-composer/blob/main/src/atari_music/instruments/catalog.py).
-It currently holds **20 curated instrument profiles** and **14 behaviors**:
+It currently holds **28 curated instrument profiles** and **22 behaviors**:
 
 | Tier | Meaning | Instruments |
 | --- | --- | --- |
 | `core_v1` | Static ADSR or `octave_pulse` modulation — `[OK]` on `xex_v1`, `xex_v2`, and `wav` | `lead_pure_sustain`, `lead_pure_pluck`, `lead_c1_octave_pulse`, `lead_buzz_steady`, `bass_16bit_pure`, `bass_15khz_pure`, `bass_16bit_poly5_growl`, `harmony_soft_square` |
-| `core_v2_iter1` | Multi-step 50 Hz transient macros and pitch envelopes — `[OK]` on `xex_v2` and `wav` (WAV via v2 frame simulation) | `lead_attack_bite`, `bass_poly4_punch`, `perc_kick_tight`, `perc_snare_crisp`, `perc_hihat_closed`, `rhytmizer_closed_hihat`, `cmc_hihat_open`, `cmc_kick_stopa`, `cmc_tom_ltom`, `perc_tom_pitched` |
+| `core_v2_iter1` | Multi-step 50 Hz transient macros and pitch envelopes — `[OK]` on `xex_v2` and `wav` (WAV via v2 frame simulation) | `lead_attack_bite`, `bass_poly4_punch`, `perc_kick_tight`, `perc_snare_crisp`, `perc_hihat_closed`, `rhytmizer_closed_hihat`, `cmc_hihat_open`, `cmc_kick_stopa`, `cmc_tom_ltom`, `perc_tom_pitched`, the Rhytmizer kit (`rhytmizer_bass_drum`, `rhytmizer_snare`, `rhytmizer_claps`, `rhytmizer_accent_hihat`, `rhytmizer_tom_high`, `rhytmizer_tom_mid`, `rhytmizer_tom_low`, `rhytmizer_wood_block`) |
 | `experimental_deferred` | Explicitly blocked (`[DEFERRED_FEATURE]`) on all export targets | `lead_hpf_pwm` (HPF XOR PWM), `ornament_bell_arp` (arpeggio ornament) |
 
 Every profile declares a `family` (`lead`, `bass`, `pad`, `harmony`, `percussion`, `fx`), intended
@@ -35,6 +35,28 @@ structure is documented in [Adding New Instruments](../development/adding-instru
     (`F0`: `AUDF=$00`, `AUDC=$84` poly17 noise; `F1+`: volume `0`), can be assigned to any single
     channel `CH1..CH4`, and is **incompatible with the 15 kHz base clock** (`AUDCTL=$01`,
     `forbidden_audctl_bits = $01`).
+
+!!! note "Rhytmizer drum kit"
+    The rest of the *Rhytmizer* (MUNSIE, 1986) kit is in the catalog as 50 Hz single-channel v2
+    transient macros, adapted from the register traces in
+    `docs/reverse_engineering/instruments/rhytmizer_*.json`. Like the closed hi-hat they **require
+    player format v2**, work on any channel `CH1..CH4` and are **incompatible with the 15 kHz base
+    clock** (`AUDCTL=$01`).
+
+    | Instrument | Frames (`AUDF`, `AUDC`) | Status | Main compromise |
+    | --- | --- | --- | --- |
+    | `rhytmizer_bass_drum` | `($98,$AD) ($FE,$A9)` | limited | The original 85→71 Hz body is below the 124 Hz pure-tone floor; 40 ms instead of 14 ms. `cmc_kick_stopa` punches harder. |
+    | `rhytmizer_snare` | `($04,$89) ($07,$86) ($07,$83)` | limited | Noise only; the 311→190 Hz tone body needs a second channel. |
+    | `rhytmizer_claps` | `($12,$88) ($12,$85) ($12,$82)` | playable | None (the original is single-channel). |
+    | `rhytmizer_accent_hihat` | `($00,$88) ($00,$85) ($00,$82)` | playable | Volume-1 metallic tone layer dropped. |
+    | `rhytmizer_tom_high` | `($92,$AB) ($C2,$A8)` | playable | Noise layer dropped; 216→162 Hz body. |
+    | `rhytmizer_tom_mid` | `($CF,$AB) ($FE,$A8)` | limited | Sweep stops at the 124 Hz floor. |
+    | `rhytmizer_tom_low` | `($F7,$AB) ($FE,$A8) ($FE,$A5)` | limited | Almost all of the 128→92 Hz sweep is below the floor. |
+    | `rhytmizer_wood_block` | `($07,$85)` | playable | Second noise layer (`AUDF=$14`) dropped. |
+
+    "Limited" means `validation_status = "PLAYABLE_WITH_LIMITATION"`. The original runs a ~140 Hz CPU
+    delay loop over two channels; at 50 Hz on one channel the macros sample it at each 20 ms frame
+    start. None of these has been checked against ASAP or real hardware by ear yet.
 
 !!! note "CMC+ Open Hi-Hat (`cmc_hihat_open`)"
     `cmc_hihat_open` is an additional, complementary Open Hi-Hat adapted from *Chaos Music Composer

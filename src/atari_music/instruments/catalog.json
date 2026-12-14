@@ -308,6 +308,291 @@
       "modulation_mode": "none",
       "uses_hpf_xor": true,
       "allow_per_note_switch": false
+    },
+    {
+      "behavior_id": "beh_rhytmizer_bass_drum_v2",
+      "version": 1,
+      "required_runtime_tier": "core_v2_iter1",
+      "transient_macro": {
+        "loop": false,
+        "steps": [
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 160,
+            "audf_offset": 0,
+            "fixed_audf": 152,
+            "volume": 13
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 160,
+            "audf_offset": 0,
+            "fixed_audf": 254,
+            "volume": 9
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 160,
+            "audf_offset": 0,
+            "fixed_audf": 254,
+            "volume": 0
+          }
+        ]
+      },
+      "modulation_mode": "none",
+      "allow_per_note_switch": true
+    },
+    {
+      "behavior_id": "beh_rhytmizer_snare_v2",
+      "version": 1,
+      "required_runtime_tier": "core_v2_iter1",
+      "transient_macro": {
+        "loop": false,
+        "steps": [
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 128,
+            "audf_offset": 0,
+            "fixed_audf": 4,
+            "volume": 9
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 128,
+            "audf_offset": 0,
+            "fixed_audf": 7,
+            "volume": 6
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 128,
+            "audf_offset": 0,
+            "fixed_audf": 7,
+            "volume": 3
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 128,
+            "audf_offset": 0,
+            "fixed_audf": 7,
+            "volume": 0
+          }
+        ]
+      },
+      "modulation_mode": "none",
+      "allow_per_note_switch": true
+    },
+    {
+      "behavior_id": "beh_rhytmizer_claps_v2",
+      "version": 1,
+      "required_runtime_tier": "core_v2_iter1",
+      "transient_macro": {
+        "loop": false,
+        "steps": [
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 128,
+            "audf_offset": 0,
+            "fixed_audf": 18,
+            "volume": 8
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 128,
+            "audf_offset": 0,
+            "fixed_audf": 18,
+            "volume": 5
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 128,
+            "audf_offset": 0,
+            "fixed_audf": 18,
+            "volume": 2
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 128,
+            "audf_offset": 0,
+            "fixed_audf": 18,
+            "volume": 0
+          }
+        ]
+      },
+      "modulation_mode": "none",
+      "allow_per_note_switch": true
+    },
+    {
+      "behavior_id": "beh_rhytmizer_accent_hihat_v2",
+      "version": 1,
+      "required_runtime_tier": "core_v2_iter1",
+      "transient_macro": {
+        "loop": false,
+        "steps": [
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 128,
+            "audf_offset": 0,
+            "fixed_audf": 0,
+            "volume": 8
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 128,
+            "audf_offset": 0,
+            "fixed_audf": 0,
+            "volume": 5
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 128,
+            "audf_offset": 0,
+            "fixed_audf": 0,
+            "volume": 2
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 128,
+            "audf_offset": 0,
+            "fixed_audf": 0,
+            "volume": 0
+          }
+        ]
+      },
+      "modulation_mode": "none",
+      "allow_per_note_switch": true
+    },
+    {
+      "behavior_id": "beh_rhytmizer_tom_high_v2",
+      "version": 1,
+      "required_runtime_tier": "core_v2_iter1",
+      "transient_macro": {
+        "loop": false,
+        "steps": [
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 160,
+            "audf_offset": 0,
+            "fixed_audf": 146,
+            "volume": 11
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 160,
+            "audf_offset": 0,
+            "fixed_audf": 194,
+            "volume": 8
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 160,
+            "audf_offset": 0,
+            "fixed_audf": 194,
+            "volume": 0
+          }
+        ]
+      },
+      "modulation_mode": "none",
+      "allow_per_note_switch": true
+    },
+    {
+      "behavior_id": "beh_rhytmizer_tom_mid_v2",
+      "version": 1,
+      "required_runtime_tier": "core_v2_iter1",
+      "transient_macro": {
+        "loop": false,
+        "steps": [
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 160,
+            "audf_offset": 0,
+            "fixed_audf": 207,
+            "volume": 11
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 160,
+            "audf_offset": 0,
+            "fixed_audf": 254,
+            "volume": 8
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 160,
+            "audf_offset": 0,
+            "fixed_audf": 254,
+            "volume": 0
+          }
+        ]
+      },
+      "modulation_mode": "none",
+      "allow_per_note_switch": true
+    },
+    {
+      "behavior_id": "beh_rhytmizer_tom_low_v2",
+      "version": 1,
+      "required_runtime_tier": "core_v2_iter1",
+      "transient_macro": {
+        "loop": false,
+        "steps": [
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 160,
+            "audf_offset": 0,
+            "fixed_audf": 247,
+            "volume": 11
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 160,
+            "audf_offset": 0,
+            "fixed_audf": 254,
+            "volume": 8
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 160,
+            "audf_offset": 0,
+            "fixed_audf": 254,
+            "volume": 5
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 160,
+            "audf_offset": 0,
+            "fixed_audf": 254,
+            "volume": 0
+          }
+        ]
+      },
+      "modulation_mode": "none",
+      "allow_per_note_switch": true
+    },
+    {
+      "behavior_id": "beh_rhytmizer_wood_block_v2",
+      "version": 1,
+      "required_runtime_tier": "core_v2_iter1",
+      "transient_macro": {
+        "loop": false,
+        "steps": [
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 128,
+            "audf_offset": 0,
+            "fixed_audf": 7,
+            "volume": 5
+          },
+          {
+            "duration_frames": 1,
+            "distortion_nibble": 128,
+            "audf_offset": 0,
+            "fixed_audf": 7,
+            "volume": 0
+          }
+        ]
+      },
+      "modulation_mode": "none",
+      "allow_per_note_switch": true
     }
   ],
   "instruments": [
@@ -922,6 +1207,342 @@
         "source_kind": "curated_preset",
         "validation_status": "PLAYABLE",
         "notes": "50 Hz PAL VBI single-channel adaptation of Chaos Music Composer Plus (1993) preset #45 'l_tom' ($515C, SHA-256 f9a289ee3f5bdad8b1b3043b53e90e6dbae711a626b96943178ede9a550db788; ref experiments/chaos_music_composer_plus/CHAOS_INSTRUMENT_ANALYSIS.md) via 6-step v2 transient macro (F0: AUDF=$01, AUDC=$88 [poly17 click vol 8]; F1..F4: AUDF=$80..$83, AUDC=$A4..$A1 [pure downward sweep]; F5+: vol=0). Requires format v2; incompatible with AUDCTL 15 kHz ($01)."
+      }
+    },
+    {
+      "instrument_id": "rhytmizer_bass_drum",
+      "display_name": "Rhytmizer Bass Drum (V2 Macro)",
+      "version": "1.0",
+      "family": "percussion",
+      "intended_roles": [
+        "percussion",
+        "rhythm"
+      ],
+      "base_distortion": 160,
+      "envelope": {
+        "attack_frames": 0,
+        "decay_frames": 0,
+        "sustain_vol": 0,
+        "release_frames": 0,
+        "peak_vol": 13
+      },
+      "waveform_family": "pure",
+      "hardware_constraints": {
+        "divider_mode": "8bit",
+        "preferred_clock_hz": "64khz",
+        "required_audctl_bits": 0,
+        "forbidden_audctl_bits": 1,
+        "poly4_safe_tuning": false,
+        "midi_range": [
+          24,
+          96
+        ],
+        "channels_allowed": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "behavior_id": "beh_rhytmizer_bass_drum_v2",
+      "provenance": {
+        "source_kind": "curated_preset",
+        "validation_status": "PLAYABLE_WITH_LIMITATION",
+        "notes": "50 Hz PAL VBI single-channel adaptation of Rhytmizer (MUNSIE, 1986) Bass Drum (ref docs/reverse_engineering/instruments/rhytmizer_bass_drum.json) via v2 transient macro (F0: AUDF=$98, AUDC=$AD; F1: AUDF=$FE, AUDC=$A9; F2+: vol=0). Prototype variant bd_f (RHYTMIZER_DRUM_PROTOTYPE_REPORT.md 2.3). The original 85->71 Hz body is below the 8-bit 64 kHz pure-tone floor (124 Hz, AUDF=$FE), so this kick is higher and 40 ms long instead of 14 ms; cmc_kick_stopa is the punchier alternative. Requires format v2; incompatible with AUDCTL 15 kHz ($01)."
+      }
+    },
+    {
+      "instrument_id": "rhytmizer_snare",
+      "display_name": "Rhytmizer Snare (V2 Macro)",
+      "version": "1.0",
+      "family": "percussion",
+      "intended_roles": [
+        "percussion",
+        "rhythm"
+      ],
+      "base_distortion": 128,
+      "envelope": {
+        "attack_frames": 0,
+        "decay_frames": 0,
+        "sustain_vol": 0,
+        "release_frames": 0,
+        "peak_vol": 9
+      },
+      "waveform_family": "poly17_noise",
+      "hardware_constraints": {
+        "divider_mode": "8bit",
+        "preferred_clock_hz": "64khz",
+        "required_audctl_bits": 0,
+        "forbidden_audctl_bits": 1,
+        "poly4_safe_tuning": false,
+        "midi_range": [
+          24,
+          96
+        ],
+        "channels_allowed": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "behavior_id": "beh_rhytmizer_snare_v2",
+      "provenance": {
+        "source_kind": "curated_preset",
+        "validation_status": "PLAYABLE_WITH_LIMITATION",
+        "notes": "50 Hz PAL VBI single-channel adaptation of Rhytmizer (MUNSIE, 1986) Snare (ref docs/reverse_engineering/instruments/rhytmizer_snare.json) via v2 transient macro (F0: AUDF=$04, AUDC=$89; F1: AUDF=$07, AUDC=$86; F2: AUDF=$07, AUDC=$83; F3+: vol=0). Prototype variant sn_f (RHYTMIZER_DRUM_PROTOTYPE_REPORT.md 2.2); AUDF=$07 at 64 kHz matches the original 15 kHz noise clock ($01). The original's simultaneous 311->190 Hz tone body is dropped (one channel). Requires format v2; incompatible with AUDCTL 15 kHz ($01)."
+      }
+    },
+    {
+      "instrument_id": "rhytmizer_claps",
+      "display_name": "Rhytmizer Claps (V2 Macro)",
+      "version": "1.0",
+      "family": "percussion",
+      "intended_roles": [
+        "percussion",
+        "rhythm"
+      ],
+      "base_distortion": 128,
+      "envelope": {
+        "attack_frames": 0,
+        "decay_frames": 0,
+        "sustain_vol": 0,
+        "release_frames": 0,
+        "peak_vol": 8
+      },
+      "waveform_family": "poly17_noise",
+      "hardware_constraints": {
+        "divider_mode": "8bit",
+        "preferred_clock_hz": "64khz",
+        "required_audctl_bits": 0,
+        "forbidden_audctl_bits": 1,
+        "poly4_safe_tuning": false,
+        "midi_range": [
+          24,
+          96
+        ],
+        "channels_allowed": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "behavior_id": "beh_rhytmizer_claps_v2",
+      "provenance": {
+        "source_kind": "curated_preset",
+        "validation_status": "PLAYABLE",
+        "notes": "50 Hz PAL VBI single-channel adaptation of Rhytmizer (MUNSIE, 1986) Claps (ref docs/reverse_engineering/instruments/rhytmizer_claps.json) via v2 transient macro (F0: AUDF=$12, AUDC=$88; F1: AUDF=$12, AUDC=$85; F2: AUDF=$12, AUDC=$82; F3+: vol=0). The original is already single-channel (its CH2 write goes to a corrupted address); 8 steps of 7.14 ms with volume 8->1 are resampled at 20 ms frame starts (steps 0, 3, 6). Requires format v2; incompatible with AUDCTL 15 kHz ($01)."
+      }
+    },
+    {
+      "instrument_id": "rhytmizer_accent_hihat",
+      "display_name": "Rhytmizer Accent Hi-Hat (V2 Macro)",
+      "version": "1.0",
+      "family": "percussion",
+      "intended_roles": [
+        "percussion",
+        "rhythm"
+      ],
+      "base_distortion": 128,
+      "envelope": {
+        "attack_frames": 0,
+        "decay_frames": 0,
+        "sustain_vol": 0,
+        "release_frames": 0,
+        "peak_vol": 8
+      },
+      "waveform_family": "poly17_noise",
+      "hardware_constraints": {
+        "divider_mode": "8bit",
+        "preferred_clock_hz": "64khz",
+        "required_audctl_bits": 0,
+        "forbidden_audctl_bits": 1,
+        "poly4_safe_tuning": false,
+        "midi_range": [
+          24,
+          96
+        ],
+        "channels_allowed": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "behavior_id": "beh_rhytmizer_accent_hihat_v2",
+      "provenance": {
+        "source_kind": "curated_preset",
+        "validation_status": "PLAYABLE",
+        "notes": "50 Hz PAL VBI single-channel adaptation of Rhytmizer (MUNSIE, 1986) Accent Hi-Hat (ref docs/reverse_engineering/instruments/rhytmizer_hh_accent.json) via v2 transient macro (F0: AUDF=$00, AUDC=$88; F1: AUDF=$00, AUDC=$85; F2: AUDF=$00, AUDC=$82; F3+: vol=0). CH1 noise layer (volume 8->1 over 57 ms) resampled at 20 ms frame starts; the volume-1 CH2 metallic tone is dropped, as in rhytmizer_closed_hihat. Requires format v2; incompatible with AUDCTL 15 kHz ($01)."
+      }
+    },
+    {
+      "instrument_id": "rhytmizer_tom_high",
+      "display_name": "Rhytmizer High Tom (V2 Macro)",
+      "version": "1.0",
+      "family": "percussion",
+      "intended_roles": [
+        "percussion",
+        "rhythm"
+      ],
+      "base_distortion": 160,
+      "envelope": {
+        "attack_frames": 0,
+        "decay_frames": 0,
+        "sustain_vol": 0,
+        "release_frames": 0,
+        "peak_vol": 11
+      },
+      "waveform_family": "pure",
+      "hardware_constraints": {
+        "divider_mode": "8bit",
+        "preferred_clock_hz": "64khz",
+        "required_audctl_bits": 0,
+        "forbidden_audctl_bits": 1,
+        "poly4_safe_tuning": false,
+        "midi_range": [
+          24,
+          96
+        ],
+        "channels_allowed": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "behavior_id": "beh_rhytmizer_tom_high_v2",
+      "provenance": {
+        "source_kind": "curated_preset",
+        "validation_status": "PLAYABLE",
+        "notes": "50 Hz PAL VBI single-channel adaptation of Rhytmizer (MUNSIE, 1986) Tom 1 (high) (ref docs/reverse_engineering/instruments/rhytmizer_tom_1.json) via v2 transient macro (F0: AUDF=$92, AUDC=$AB; F1: AUDF=$C2, AUDC=$A8; F2+: vol=0). CH2 pure-tone body (216->150 Hz sweep, volume 11->7) retuned from the 15 kHz to the 64 kHz clock and resampled at 20 ms frame starts (215 Hz, 162 Hz); the quieter CH1 noise layer is dropped. Requires format v2; incompatible with AUDCTL 15 kHz ($01)."
+      }
+    },
+    {
+      "instrument_id": "rhytmizer_tom_mid",
+      "display_name": "Rhytmizer Mid Tom (V2 Macro)",
+      "version": "1.0",
+      "family": "percussion",
+      "intended_roles": [
+        "percussion",
+        "rhythm"
+      ],
+      "base_distortion": 160,
+      "envelope": {
+        "attack_frames": 0,
+        "decay_frames": 0,
+        "sustain_vol": 0,
+        "release_frames": 0,
+        "peak_vol": 11
+      },
+      "waveform_family": "pure",
+      "hardware_constraints": {
+        "divider_mode": "8bit",
+        "preferred_clock_hz": "64khz",
+        "required_audctl_bits": 0,
+        "forbidden_audctl_bits": 1,
+        "poly4_safe_tuning": false,
+        "midi_range": [
+          24,
+          96
+        ],
+        "channels_allowed": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "behavior_id": "beh_rhytmizer_tom_mid_v2",
+      "provenance": {
+        "source_kind": "curated_preset",
+        "validation_status": "PLAYABLE_WITH_LIMITATION",
+        "notes": "50 Hz PAL VBI single-channel adaptation of Rhytmizer (MUNSIE, 1986) Tom 2 (mid) (ref docs/reverse_engineering/instruments/rhytmizer_tom_2.json) via v2 transient macro (F0: AUDF=$CF, AUDC=$AB; F1: AUDF=$FE, AUDC=$A8; F2+: vol=0). CH2 pure-tone body (153->110 Hz sweep) retuned to the 64 kHz clock and resampled at 20 ms frame starts; the sweep is cut off at the 124 Hz pure-tone floor (AUDF=$FE). The CH1 noise layer is dropped. Requires format v2; incompatible with AUDCTL 15 kHz ($01)."
+      }
+    },
+    {
+      "instrument_id": "rhytmizer_tom_low",
+      "display_name": "Rhytmizer Low Tom (V2 Macro)",
+      "version": "1.0",
+      "family": "percussion",
+      "intended_roles": [
+        "percussion",
+        "rhythm"
+      ],
+      "base_distortion": 160,
+      "envelope": {
+        "attack_frames": 0,
+        "decay_frames": 0,
+        "sustain_vol": 0,
+        "release_frames": 0,
+        "peak_vol": 11
+      },
+      "waveform_family": "pure",
+      "hardware_constraints": {
+        "divider_mode": "8bit",
+        "preferred_clock_hz": "64khz",
+        "required_audctl_bits": 0,
+        "forbidden_audctl_bits": 1,
+        "poly4_safe_tuning": false,
+        "midi_range": [
+          24,
+          96
+        ],
+        "channels_allowed": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "behavior_id": "beh_rhytmizer_tom_low_v2",
+      "provenance": {
+        "source_kind": "curated_preset",
+        "validation_status": "PLAYABLE_WITH_LIMITATION",
+        "notes": "50 Hz PAL VBI single-channel adaptation of Rhytmizer (MUNSIE, 1986) Tom 3 (low) (ref docs/reverse_engineering/instruments/rhytmizer_tom_3.json) via v2 transient macro (F0: AUDF=$F7, AUDC=$AB; F1: AUDF=$FE, AUDC=$A8; F2: AUDF=$FE, AUDC=$A5; F3+: vol=0). CH2 pure-tone body (128->92 Hz sweep) retuned to the 64 kHz clock and resampled at 20 ms frame starts; almost all of the sweep lies below the 124 Hz pure-tone floor (AUDF=$FE), so this tom is a near-steady 128->124 Hz thud, longer than the mid tom. The CH1 noise layer is dropped. Requires format v2; incompatible with AUDCTL 15 kHz ($01)."
+      }
+    },
+    {
+      "instrument_id": "rhytmizer_wood_block",
+      "display_name": "Rhytmizer Wood Block (V2 Macro)",
+      "version": "1.0",
+      "family": "percussion",
+      "intended_roles": [
+        "percussion",
+        "rhythm"
+      ],
+      "base_distortion": 128,
+      "envelope": {
+        "attack_frames": 0,
+        "decay_frames": 0,
+        "sustain_vol": 0,
+        "release_frames": 0,
+        "peak_vol": 5
+      },
+      "waveform_family": "poly17_noise",
+      "hardware_constraints": {
+        "divider_mode": "8bit",
+        "preferred_clock_hz": "64khz",
+        "required_audctl_bits": 0,
+        "forbidden_audctl_bits": 1,
+        "poly4_safe_tuning": false,
+        "midi_range": [
+          24,
+          96
+        ],
+        "channels_allowed": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "behavior_id": "beh_rhytmizer_wood_block_v2",
+      "provenance": {
+        "source_kind": "curated_preset",
+        "validation_status": "PLAYABLE",
+        "notes": "50 Hz PAL VBI single-channel adaptation of Rhytmizer (MUNSIE, 1986) Wood Block (ref docs/reverse_engineering/instruments/rhytmizer_wood_block.json) via v2 transient macro (F0: AUDF=$07, AUDC=$85; F1+: vol=0). The 21 ms original fits one 20 ms frame; the CH1 layer (noise at AUDF=$07, volume 5) is kept and the identical-volume CH2 layer at AUDF=$14 is dropped. Requires format v2; incompatible with AUDCTL 15 kHz ($01)."
       }
     }
   ]
