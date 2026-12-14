@@ -87,7 +87,7 @@ Per frame, on a sounding v2 channel, the divider is built as: note divider (or C
 
 Measured with MADS (`tools/mads/mads.exe`) and `py65`:
 
-- **Code size (ROM)**: `2017 B` with vibrato and glide (`543 B` headroom under the `2560 B` limit, raised from `2048 B` on 2026-12-14; `1785 B` before them)
+- **Code size (ROM)**: `2129 B` with vibrato, glide and arpeggio (`431 B` headroom under the `2560 B` limit, raised from `2048 B` on 2026-12-14; `2017 B` before arpeggio, `1785 B` before vibrato and glide)
 - **Zero Page**: `10 B` (`$80..$89`; zero collision with screen pointers `$8A..$8D`)
 - **BSS RAM**: `147 B` (`music_playing..tmp_m_audf`)
 - **VBI CPU cycles (`py65`)**:
@@ -96,6 +96,7 @@ Measured with MADS (`tools/mads/mads.exe`) and `py65`:
   - Format v2 steady active (4-channel active macros + pitch envelopes): `1117..2572`
   - Format v2 simultaneous 4-channel `PROGRAM_CHANGE` + macro + pitch: `5577` before vibrato/glide, about `6030` after (test budget `< 6200`)
   - Worst case with vibrato and glide (all 4 channels change instrument, glide and start vibrato on one tick): about `7150` (test budget `< 7500`, about 20% of a `35,568`-cycle PAL frame)
+  - Worst case with arpeggio too (all 4 channels change instrument, glide, arpeggiate and start vibrato on one tick): about `8720` (test budget `< 9000`, about 25% of a PAL frame, on that one tick only)
 
 ## 7. Runtime Capability Contracts & Deferred Features
 

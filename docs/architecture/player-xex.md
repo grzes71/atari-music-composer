@@ -13,7 +13,7 @@ ship binaries violating the project's hardware rules.
   dropped into a game anywhere within `$0400–$BFFF`.
 * **Small** — the player (code + BSS state) is measured by
   [`player_budget.py`](https://github.com/grzes71/atari-music-composer/blob/main/src/atari_music/player_budget.py)
-  on every build and must stay **< 2560 bytes** (2.5 KB; 2048 until 2026-12-14). It currently measures **2017 bytes** (543 bytes of
+  on every build and must stay **< 2560 bytes** (2.5 KB; 2048 until 2026-12-14). It currently measures **2129 bytes** (431 bytes of
   headroom), a hard constraint for games that also need the player's screen harness.
 * **Official 6502 only** — no 65C02/65816 instructions, so binaries run on any stock XL/XE.
 * **Self-verifying** — the player rejects invalid data (unsupported `format_version`, instrument counts

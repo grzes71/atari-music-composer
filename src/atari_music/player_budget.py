@@ -67,7 +67,7 @@ PLAYER_ZERO_PAGE_BYTES = 10
 #: no byte budget on the file was ever justified by the hardware.
 #:
 #: Raised from 2048 to 2560 bytes (2.5 KB) on 2026-12-14 at the maintainer's request, to make
-#: room for arpeggios after vibrato and glide brought the player to 2017 bytes.
+#: room for arpeggios after vibrato and glide brought the player to 2017 bytes (2129 with them).
 PLAYER_SIZE_LIMIT_BYTES = 2560
 
 #: What ``PLAYER_SIZE_LIMIT_BYTES`` does and does not bound. Written down once, here, because the
