@@ -289,8 +289,9 @@ def test_parity_08_simultaneous_4ch_macros_and_worst_case_cycles(tmp_path: Path)
         initial_channel_instruments={1: 1, 2: 2, 3: 2, 4: 3},
     )
     cycles = _assert_triple_parity(song, tmp_path, "case08", 20)
-    # Verify simultaneous PROGRAM_CHANGE frame (frame 8) cycle budget is bounded & recorded
-    assert max(cycles) < 6000
+    # Verify simultaneous PROGRAM_CHANGE frame (frame 8) cycle budget is bounded & recorded.
+    # 5577 cycles before vibrato/glide; ~6030 with them (every note now also checks both).
+    assert max(cycles) < 6200
     # Steady active 4-ch macro/pitch frame without PROGRAM_CHANGE stays tight (< 2200 cycles)
     assert min(cycles[1:4]) < 2200
 
@@ -365,10 +366,10 @@ def test_player_v2_runtime_safety_guards_invalid_opcode_inst_and_cmd_limit(tmp_p
         sequence=[0],
     )
 
-    # Patch CH2 stream with bad OPCODE=$02 -> CH2 stays silent while CH1 plays cleanly!
+    # Patch CH2 stream with bad OPCODE=$03 -> CH2 stays silent while CH1 plays cleanly!
     def _patch_bad_opcode(mpu, syms):
         ch2_addr = syms["song_data_pat_0_ch2"]
-        for off, b in enumerate((0x00, 0x00, 0x02, 0x00, 0xFF)):
+        for off, b in enumerate((0x00, 0x00, 0x03, 0x00, 0xFF)):
             mpu.memory[ch2_addr + off] = b
 
     frames_op, syms, _, mpu = _compile_and_run_py65(song, tmp_path, "guard_op", 4, patch_fn=_patch_bad_opcode)

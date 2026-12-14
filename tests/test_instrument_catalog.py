@@ -196,9 +196,13 @@ def test_model_range_and_bitmask_validations() -> None:
     PitchEnvelopeSpec(start_audf_delta=-20, duration_frames=4, step_delta=5)
     with pytest.raises(ValidationError):
         PitchEnvelopeSpec(start_audf_delta=0, duration_frames=16, step_delta=0)
-    VibratoSpec(delay_frames=8, depth_audf=2, rate_frames=3)
+    VibratoSpec(delay_frames=8, depth=2, rate_frames=3)
     with pytest.raises(ValidationError):
-        VibratoSpec(delay_frames=64, depth_audf=1, rate_frames=1)
+        VibratoSpec(delay_frames=64, depth=1, rate_frames=1)
+    with pytest.raises(ValidationError):
+        VibratoSpec(delay_frames=0, depth=6, rate_frames=1)
+    with pytest.raises(ValidationError):
+        VibratoSpec(delay_frames=0, depth=1, rate_frames=0)
 
     # Provenance constraints for bank references
     with pytest.raises(ValidationError):
@@ -223,7 +227,7 @@ def test_behavior_tier_and_static_profile_separation() -> None:
         InstrumentBehavior(
             behavior_id="bad_vib_iter1",
             required_runtime_tier="core_v2_iter1",
-            vibrato=VibratoSpec(delay_frames=4, depth_audf=1, rate_frames=2),
+            vibrato=VibratoSpec(delay_frames=4, depth=1, rate_frames=2),
         )
     # Static bell profile validates independently even if a behavior adds deferred arpeggio
     arp_beh = InstrumentBehavior(
@@ -238,7 +242,7 @@ def test_default_catalog_loads_from_any_cwd_with_verified_provenance(tmp_path: P
     monkeypatch.chdir(tmp_path)
     catalog = load_instrument_catalog(bank_dir=BANK_DIR)
     assert catalog.schema_id == CATALOG_SCHEMA_ID
-    assert len(catalog.instruments) == 28
+    assert len(catalog.instruments) == 29
     assert len(catalog.behaviors) >= 8
 
     # Deterministic JSON serialization round-trip
@@ -327,7 +331,7 @@ def test_catalog_importlib_resources_fallback_without_repo_root(
     cat_none = load_instrument_catalog()
     cat_default = load_instrument_catalog(DEFAULT_CATALOG_PATH)
     assert cat_none.to_deterministic_json() == cat_default.to_deterministic_json()
-    assert len(cat_none.instruments) == 28
+    assert len(cat_none.instruments) == 29
 
     with pytest.raises(CatalogError) as exc_missing:
         load_instrument_catalog(tmp_path / "missing.json")

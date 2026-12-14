@@ -98,8 +98,9 @@ STAGE9_BASELINE = {
 #: Re-baselined with the Phase 1 WAV/player changes: the XEX embeds ``player.asm``, which grew
 #: from 1016 to 1144 bytes for the ADSR & muting fixes. Re-baselined again when CI first ran this
 #: test (MADS built from source on Linux): the Format v2 player (1785 bytes) had made the
-#: 1144-byte baseline stale, but no checkout with MADS had run the test since.
-STAGE9_XEX_BASELINE = "89ee9a2cd87de2fbdbd9faf690e7cd5b87f865f6231c0ba83d3abbc1aaa22ded"
+#: 1144-byte baseline stale, but no checkout with MADS had run the test since. Re-baselined for
+#: the 2017-byte player with vibrato and glide.
+STAGE9_XEX_BASELINE = "35be2a513ed70e8fec95550a8da01f2b1164bc0d27b83cfc1cc502181f0efa03"
 
 
 @pytest.fixture(scope="module")

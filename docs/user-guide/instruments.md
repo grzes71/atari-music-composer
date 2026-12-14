@@ -11,12 +11,13 @@ Instruments are defined in
 [`src/atari_music/instruments/catalog.json`](https://github.com/grzes71/atari-music-composer/blob/main/src/atari_music/instruments/catalog.json)
 (schema `atari-music/instrument-catalog/1`, catalog version `0.1.0`), validated by
 [`src/atari_music/instruments/catalog.py`](https://github.com/grzes71/atari-music-composer/blob/main/src/atari_music/instruments/catalog.py).
-It currently holds **28 curated instrument profiles** and **22 behaviors**:
+It currently holds **29 curated instrument profiles** and **23 behaviors**:
 
 | Tier | Meaning | Instruments |
 | --- | --- | --- |
 | `core_v1` | Static ADSR or `octave_pulse` modulation — `[OK]` on `xex_v1`, `xex_v2`, and `wav` | `lead_pure_sustain`, `lead_pure_pluck`, `lead_c1_octave_pulse`, `lead_buzz_steady`, `bass_16bit_pure`, `bass_15khz_pure`, `bass_16bit_poly5_growl`, `harmony_soft_square` |
 | `core_v2_iter1` | Multi-step 50 Hz transient macros and pitch envelopes — `[OK]` on `xex_v2` and `wav` (WAV via v2 frame simulation) | `lead_attack_bite`, `bass_poly4_punch`, `perc_kick_tight`, `perc_snare_crisp`, `perc_hihat_closed`, `rhytmizer_closed_hihat`, `cmc_hihat_open`, `cmc_kick_stopa`, `cmc_tom_ltom`, `perc_tom_pitched`, the Rhytmizer kit (`rhytmizer_bass_drum`, `rhytmizer_snare`, `rhytmizer_claps`, `rhytmizer_accent_hihat`, `rhytmizer_tom_high`, `rhytmizer_tom_mid`, `rhytmizer_tom_low`, `rhytmizer_wood_block`) |
+| `core_v2_iter2` | Delayed vibrato — `[OK]` on `xex_v2` and v2 `wav`. Songs can also glide any v2 note in from the previous one (`IRNote.glide_rate`) | `lead_pure_vibrato` |
 | `experimental_deferred` | Explicitly blocked (`[DEFERRED_FEATURE]`) on all export targets | `lead_hpf_pwm` (HPF XOR PWM), `ornament_bell_arp` (arpeggio ornament) |
 
 Every profile declares a `family` (`lead`, `bass`, `pad`, `harmony`, `percussion`, `fx`), intended
