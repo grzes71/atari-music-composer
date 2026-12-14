@@ -959,6 +959,9 @@ def test_stage11_zero_page_relocation_and_dungeon_16bit():
     for name, ok in zp_res.items():
         assert ok is True, f"Zero Page verification failed for {name}"
 
+    # The dungeon and API checks read the Stage 11 XEX builds that
+    # scripts/build_stage11_xex.py generates locally (gitignored stage11_xex/).
+    require_local_artifact(root / "stage11_xex" / "dungeon.asm")
     dungeon_res = verify_dungeon_16bit_bass()
     for check, ok in dungeon_res.items():
         assert ok is True, f"Dungeon 16-bit check failed for {check}"
