@@ -77,7 +77,7 @@ Atari Music Composer targets the 4-channel monophonic **POKEY** chip (`AUDF1..AU
 
 * **Python `>= 3.10`**
 * **OS:** Windows, Linux, or macOS
-* **MADS Assembler:** Required only when compiling `.xex` binaries or running 6502 size/parity checks. Windows includes `tools/mads/mads.exe` in the repository; on Linux/macOS provide `mads` on `PATH` or pass `--mads PATH`.
+* **MADS Assembler:** Required only when compiling `.xex` binaries or running 6502 size/parity checks. It is found in this order: `--mads PATH`, the `ATARI_MUSIC_MADS` environment variable, `tools/mads/mads.exe` or `tools/mads/mads` in your working copy, then `mads` on `PATH`.
 
 ### Python Environment Setup
 
@@ -265,7 +265,7 @@ Re-arrange an existing **JSON** composition (`AICompositionDoc` or POKEY IR `IRS
   * `--output-wav PATH`: Render 44.1 kHz WAV audio.
   * `--output-asm PATH`: Export MADS assembly file.
   * `-o, --output-xex PATH`: Compile standalone Atari XEX binary.
-  * `--player-address TEXT` (default `0x6000`), `--music-address TEXT` (default `0x8000`), `--zp-base TEXT` (default `0x80`), `--mads PATH` (default `tools/mads/mads.exe`), `--player-asm PATH`.
+  * `--player-address TEXT` (default `0x6000`), `--music-address TEXT` (default `0x8000`), `--zp-base TEXT` (default `0x80`), `--mads PATH` (default: auto-detected, see Installation), `--player-asm PATH`.
 * **Inputs / Outputs:** Existing JSON composition -> arranged POKEY IR JSON, WAV, MADS ASM, and/or XEX (input file is never altered).
 
 ```bash

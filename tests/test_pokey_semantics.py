@@ -17,6 +17,8 @@ import re
 import numpy as np
 import pytest
 
+from atari_music.player_budget import DEFAULT_MADS
+
 from atari_music import pokey_hw
 from atari_music.constants import (
     AUDCTL_JOIN_1_2_16BIT,
@@ -612,7 +614,7 @@ def test_emulated_player_envelope_matches_model(tmp_path, att, dec, sus, rel, bp
     from pathlib import Path
     from conftest import require_local_artifact
 
-    require_local_artifact(Path("tools/mads/mads.exe"))
+    require_local_artifact(DEFAULT_MADS)
 
     from py65.devices.mpu6502 import MPU
     from atari_music.ai.client import build_xex_from_composition

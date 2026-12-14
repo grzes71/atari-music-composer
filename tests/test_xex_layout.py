@@ -31,6 +31,8 @@ from pathlib import Path
 from typing import List, Tuple
 
 import pytest
+
+from atari_music.player_budget import DEFAULT_MADS
 from click.testing import CliRunner
 
 from atari_music import player_budget, xex_layout
@@ -42,7 +44,7 @@ from conftest import require_local_artifact
 pytestmark = [pytest.mark.core, pytest.mark.audio]
 
 REPO = Path(__file__).resolve().parent.parent
-MADS = REPO / "tools" / "mads" / "mads.exe"
+MADS = DEFAULT_MADS
 EXAMPLES = REPO / "examples" / "ai"
 
 Segment = Tuple[int, int, bytes]

@@ -27,6 +27,8 @@ from unittest.mock import MagicMock
 
 import numpy as np
 import pytest
+
+from atari_music.player_budget import DEFAULT_MADS
 from click.testing import CliRunner
 from atari_music import pokey_hw
 from atari_music.ai.client import generate_music_from_composition, load_composition_dsl
@@ -1117,7 +1119,7 @@ def test_the_pokey_ir_json_round_trips_with_and_without_the_new_fields(tmp_path:
 @pytest.mark.audio
 def test_real_mads_xex_build(tmp_path: Path) -> None:
     """The full XEX build with the real assembler, when this checkout has one."""
-    mads = REPO_ROOT / "tools" / "mads" / "mads.exe"
+    mads = DEFAULT_MADS
     if not mads.exists():
         pytest.skip("MADS assembler not present in this checkout")
     player = REPO_ROOT / "player.asm"

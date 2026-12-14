@@ -64,7 +64,7 @@ from conftest import require_local_artifact
 pytestmark = [pytest.mark.core, pytest.mark.audio]
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-MADS_EXE = REPO_ROOT / "tools" / "mads" / "mads.exe"
+MADS_EXE = DEFAULT_MADS
 PLAYER_ASM = REPO_ROOT / "src" / "atari_music" / "asm" / "player.asm"
 
 # Atari OS / Hardware addresses exercised by the production harness

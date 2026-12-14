@@ -58,3 +58,49 @@ def test_stage15_reexports_player_budget_symbols() -> None:
     assert stage15.player_size_limit_ok is player_budget.player_size_limit_ok
     assert stage15.check_player_size is player_budget.check_player_size
     assert stage15.measure_player_size is player_budget.measure_player_size
+
+
+def test_find_mads_prefers_an_explicit_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from atari_music import player_budget
+
+    monkeypatch.setenv(player_budget.MADS_ENV, str(tmp_path / "from_env"))
+    assert player_budget.find_mads(tmp_path / "typed") == tmp_path / "typed"
+
+
+def test_find_mads_reads_the_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from atari_music import player_budget
+
+    monkeypatch.setenv(player_budget.MADS_ENV, str(tmp_path / "mads"))
+    assert player_budget.find_mads() == tmp_path / "mads"
+
+
+def test_find_mads_finds_a_unix_binary_in_tools(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from atari_music import player_budget
+
+    monkeypatch.delenv(player_budget.MADS_ENV, raising=False)
+    monkeypatch.setattr(player_budget, "BUNDLED_MADS_DIR", tmp_path)
+    (tmp_path / "mads").write_bytes(b"")
+    assert player_budget.find_mads() == tmp_path / "mads"
+
+
+def test_find_mads_falls_back_to_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from atari_music import player_budget
+
+    monkeypatch.delenv(player_budget.MADS_ENV, raising=False)
+    monkeypatch.setattr(player_budget, "BUNDLED_MADS_DIR", tmp_path / "empty")
+    on_path = tmp_path / "bin" / "mads"
+    on_path.parent.mkdir()
+    on_path.write_bytes(b"")
+    monkeypatch.setattr(player_budget.shutil, "which", lambda name: str(on_path) if name == "mads" else None)
+    assert player_budget.find_mads() == on_path
+
+
+def test_find_mads_returns_none_when_nothing_is_installed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from atari_music import player_budget
+
+    monkeypatch.delenv(player_budget.MADS_ENV, raising=False)
+    monkeypatch.setattr(player_budget, "BUNDLED_MADS_DIR", tmp_path)
+    monkeypatch.setattr(player_budget.shutil, "which", lambda name: None)
+    assert player_budget.find_mads() is None

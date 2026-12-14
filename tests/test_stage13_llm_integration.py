@@ -7,6 +7,8 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 import pytest
 
+from atari_music.player_budget import DEFAULT_MADS
+
 from atari_music.ai.schema import (
     AICompositionDoc,
     AIProviderAPIError,
@@ -351,7 +353,7 @@ def test_e2e_mock_provider_to_xex_compilation(tmp_path):
     """End-to-end integration test: Mock Provider -> Validated AI JSON -> Music IR -> POKEY IR -> Atari XEX."""
     from conftest import require_local_artifact
 
-    mads_exe = Path("tools/mads/mads.exe")
+    mads_exe = DEFAULT_MADS
     require_local_artifact(mads_exe)
 
     provider = MockAICompositionProvider()

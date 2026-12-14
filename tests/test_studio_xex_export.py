@@ -11,6 +11,8 @@ import struct
 
 import pytest
 
+from atari_music.player_budget import DEFAULT_MADS
+
 from atari_music import xex_layout
 from atari_music.api import generate_music
 from atari_music.instruments.planner import LEGACY_VIBRATO_STRIPPED_ON_V2_PROMOTION
@@ -42,7 +44,7 @@ from conftest import require_local_artifact
 pytestmark = pytest.mark.core
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-MADS_EXE = REPO_ROOT / "tools" / "mads" / "mads.exe"
+MADS_EXE = DEFAULT_MADS
 PLAYER_ASM = REPO_ROOT / "src" / "atari_music" / "asm" / "player.asm"
 
 

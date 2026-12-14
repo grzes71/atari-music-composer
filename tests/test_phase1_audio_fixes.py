@@ -13,6 +13,8 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import pytest
 
+from atari_music.player_budget import DEFAULT_MADS
+
 from atari_music import ir, pokey_hw
 from atari_music.constants import (
     DISTORTION_4BIT_POLY,
@@ -26,7 +28,7 @@ from atari_music.mads_exporter import export_mads_asm
 pytestmark = [pytest.mark.core, pytest.mark.audio]
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-MADS = REPO_ROOT / "tools" / "mads" / "mads.exe"
+MADS = DEFAULT_MADS
 PLAYER_ASM = REPO_ROOT / "player.asm"
 RETURN_TRAP = 0x0200
 

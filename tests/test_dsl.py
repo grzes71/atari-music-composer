@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import pytest
 
+from atari_music.player_budget import DEFAULT_MADS
+
 from atari_music.ai.dsl import (
     DSLSyntaxError,
     export_music_dsl,
@@ -606,7 +608,7 @@ def test_build_xex_directly_from_dsl_file(tmp_path: Path):
     """Verify build_xex_from_composition compiles .dsl file directly to Atari XEX binary."""
     from conftest import require_local_artifact
     from atari_music.ai.client import build_xex_from_composition
-    require_local_artifact(Path("tools/mads/mads.exe"))
+    require_local_artifact(DEFAULT_MADS)
 
     dsl_file = tmp_path / "track.dsl"
     dsl_file.write_text(

@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import pytest
 
+from atari_music.player_budget import DEFAULT_MADS
+
 from atari_music.ai.schema import (
     AICompositionDoc,
     MusicCompositionError,
@@ -470,7 +472,7 @@ def test_end_to_end_example_artifacts_compilation():
     """
     from conftest import require_local_artifact
 
-    mads_exe = Path("tools/mads/mads.exe")
+    mads_exe = DEFAULT_MADS
     require_local_artifact(mads_exe)
 
     examples_dir = Path("examples/ai")
@@ -523,7 +525,7 @@ def test_an_unloadable_player_address_is_still_rejected(tmp_path):
     """
     from conftest import require_local_artifact
 
-    mads_exe = Path("tools/mads/mads.exe")
+    mads_exe = DEFAULT_MADS
     require_local_artifact(mads_exe)
     examples_dir = Path("examples/ai")
     require_local_artifact(examples_dir)
