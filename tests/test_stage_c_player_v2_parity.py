@@ -289,8 +289,9 @@ def test_parity_08_simultaneous_4ch_macros_and_worst_case_cycles(tmp_path: Path)
         initial_channel_instruments={1: 1, 2: 2, 3: 2, 4: 3},
     )
     cycles = _assert_triple_parity(song, tmp_path, "case08", 20)
-    # Verify simultaneous PROGRAM_CHANGE frame (frame 8) cycle budget is bounded & recorded
-    assert max(cycles) < 6000
+    # Verify simultaneous PROGRAM_CHANGE frame (frame 8) cycle budget is bounded & recorded.
+    # 5577 cycles before vibrato/glide; ~6030 with them (every note now also checks both).
+    assert max(cycles) < 6200
     # Steady active 4-ch macro/pitch frame without PROGRAM_CHANGE stays tight (< 2200 cycles)
     assert min(cycles[1:4]) < 2200
 
