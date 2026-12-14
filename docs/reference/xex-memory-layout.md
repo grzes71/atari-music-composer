@@ -9,7 +9,7 @@ Until 2026-10-09 the build policed one number: the complete `.xex` file had to b
 bytes. That rule was a proxy for the *player* size limit, and the C1 per-channel modulation
 made the proxy wrong — valid executables started being rejected for their song data
 (`HISTORY.md`, 2026-10-09). The rule was removed and replaced by the rule it stood in for:
-**the assembled player must be strictly smaller than 2048 bytes**.
+**the assembled player must be strictly smaller than 2048 bytes** (raised to 2560 bytes on 2026-12-14, v0.25.0, to make room for arpeggios).
 
 Removing the file-size check left the pipeline with no check on where a binary actually
 loads. A build could put the song data on top of the player, or place code inside the OS
@@ -72,8 +72,8 @@ Two further rules:
   backtracking to prevent XEX segment overwrites during boot loading". An overwrite *is* an
   overlap, so overlap is what is checked; a descending but **disjoint** layout causes no
   overwrite and is accepted.
-* **The player must be strictly smaller than 2048 bytes** — the project's one hard byte limit,
-  unchanged, enforced through `player_budget.check_player_size` in the same validation step.
+* **The player must be strictly smaller than 2560 bytes** (2048 bytes before v0.25.0) — the
+  project's one hard byte limit, enforced through `player_budget.check_player_size` in the same validation step.
 
 The model is OS-enabled: the generated harness reads RTCLOK `$14` and the SAVMSC shadow `$58/$59`
 and writes the COLOR1/COLOR2/COLOR4 shadows (`$02C5`/`$02C6`/`$02C8`), GTIA immediate registers
@@ -135,7 +135,7 @@ Stated so the gap is visible rather than assumed closed:
 | `src/atari_music/xex_layout.py` | the parser, the policy constants and the validator |
 | `src/atari_music/ai/client.py` | calls it on every build (`_validate_built_xex`) |
 | `src/atari_music/cli.py` | turns the error into a clean CLI message |
-| `src/atari_music/player_budget.py` | owns the `< 2048 B` player-size limit enforced in the same step |
+| `src/atari_music/player_budget.py` | owns the `< 2560 B` player-size limit enforced in the same step |
 | `tests/test_xex_layout.py` | container, policy, overlap, size and CLI coverage |
 | `tests/test_xex_e2e_py65.py` | end-to-end production XEX execution and `$D200-$D208` parity in `py65` |
 | `tests/test_xex_altirra.py` | optional full-system AltirraSDL PAL 800XL verification (`-m emulator`) |

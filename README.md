@@ -79,10 +79,35 @@ Atari Music Composer targets the 4-channel monophonic **POKEY** chip (`AUDF1..AU
 * **OS:** Windows, Linux, or macOS
 * **MADS Assembler:** Required only when compiling `.xex` binaries or running 6502 size/parity checks. It is found in this order: `--mads PATH`, the `ATARI_MUSIC_MADS` environment variable, `tools/mads/mads.exe` or `tools/mads/mads` in your working copy, then `mads` on `PATH`.
 
-### Python Environment Setup
+### Install a Release Wheel (no source checkout)
+
+Every tagged release on the [Releases page](https://github.com/grzes71/atari-music-composer/releases) has a ready-made wheel. To install it with the Studio GUI in one step (replace `0.26.0` with the release you want):
 
 ```bash
-cd atari-music
+pip install "atari_music[studio] @ https://github.com/grzes71/atari-music-composer/releases/download/v0.26.0/atari_music-0.26.0-py3-none-any.whl"
+```
+
+If you downloaded the wheel file yourself, install it from disk:
+
+```bash
+pip install "atari_music-0.26.0-py3-none-any.whl[studio]"
+```
+
+Leave out `[studio]` if you only need the command line tools. After installing:
+
+* `atari-music-studio` starts the desktop Studio; you can pass a song to open it straight away (`atari-music-studio my_song.dsl`).
+* `atari-music` is the command line tool (see [CLI Reference](#cli-reference)).
+
+Notes:
+
+* The example songs in [`examples/`](examples/) are not part of the wheel. Download them from the repository if you want to try them.
+* Exporting `.xex` files needs the MADS assembler, which the wheel does not include. It is found through `--mads PATH`, the `ATARI_MUSIC_MADS` environment variable, `tools/mads/` in the current directory, or `mads` on `PATH`.
+
+### Install from Source (development setup)
+
+```bash
+git clone https://github.com/grzes71/atari-music-composer.git
+cd atari-music-composer
 
 # Create and activate a virtual environment
 python -m venv .venv
@@ -97,9 +122,12 @@ pip install -e .
 
 # Optional: include PySide6 dependencies for Atari Music Composer Studio GUI
 pip install -e ".[studio]"
+
+# Optional: developer tools (build, semantic-release, py65 for 6502 parity tests)
+pip install -e ".[dev]"
 ```
 
-If you plan to use live AI generation (`openai` or `deepseek` providers) or run 6502 CPU emulation tests, ensure those optional runtime tools are also installed in your environment:
+If you plan to use live AI generation (`openai` or `deepseek` providers) or run 6502 CPU emulation tests, ensure those optional runtime tools are also installed in your environment (`py65` is also included in the `[dev]` extra):
 
 ```bash
 pip install openai py65
@@ -167,7 +195,7 @@ Run commands either via the installed entry point `atari-music` or via module in
 python -m atari_music [OPTIONS] COMMAND [ARGS]...
 ```
 
-* `-v, --version`: Show package version and exit (see [pyproject.toml](pyproject.toml), currently `0.13.0`).
+* `-v, --version`: Show package version and exit (see [pyproject.toml](pyproject.toml), currently `0.26.0`).
 * `--env-file FILE`: Path to custom `.env` file (default `.env`).
 * `--log-level [debug|info|warning|error|critical]`: Override log level.
 * `--help`: Show all available commands (legacy and research subcommands are kept for backward compatibility).
@@ -389,7 +417,7 @@ Atari Music Composer uses three distinct representations across its pipeline:
 
 * **Syntax & size:** Plain directives and whitespace-separated note tokens (`PITCH/DURATION[:VOL]`) instead of nested JSON objects per note.
 * **Lossless compiler:** `parse_music_dsl()` ([src/atari_music/ai/dsl.py](src/atari_music/ai/dsl.py)) compiles `.dsl` directly into `AICompositionDoc` (reporting exact line/column `DSLSyntaxError` messages) and runs the same 3-tier validator. `export_music_dsl()` serializes `AICompositionDoc` back to `.dsl`.
-* **Current DSL scope limits:** DSL syntax (`v1` and default `v1.1`, where explicit `[PATTERN <id> length=N]` is optional) supports header directives (`TITLE`, `AUTHOR`, `KEY`, `MODE`, `BPM`, `CHANNELS`, `BASS 16BIT`, `LOOP`, `SEQUENCE`), `INSTRUMENT <id> character=<role> [dist=$XX] [att=N] [dec=N] [sus=N] [rel=N] [name="..."]`, `[PATTERN <id> length=N role=...]`, `CH1..CH4 <inst> V<vol>`, `<pitch>/<dur>[:<vol>]`, and rests (`R/<dur>` or `-/<dur>`). Supported semantic `character=` archetypes include `bright_lead`, `dark_lead`, `soft_pad`, `bass`, `percussion`/`perc`/`noise`/`drum`/`snare`/`hihat`, `kick`/`tom`, `bell`/`arp`/`ornament`, `harmony`/`counter`, and `echo`/`delay` (classified as accompaniment rather than `lead` so delayed echoes do not inflate lead metrics). Comments start with `#` (keeping `#` inside pitches such as `C#4/4`). DSL does not natively encode Stage C/D `catalog_id` fields or `PROGRAM_CHANGE` events.
+* **Current DSL scope limits:** DSL syntax (`v1` and default `v1.1`, where explicit `[PATTERN <id> length=N]` is optional) supports header directives (`TITLE`, `AUTHOR`, `KEY`, `MODE`, `BPM`, `CHANNELS`, `BASS 16BIT`, `LOOP`, `SEQUENCE`), `INSTRUMENT <id> character=<role> [dist=$XX] [att=N] [dec=N] [sus=N] [rel=N] [name="..."]`, `[PATTERN <id> length=N role=...]`, `CH1..CH4 <inst> V<vol>`, `<pitch>/<dur>[:<vol>]`, and rests (`R/<dur>` or `-/<dur>`). Supported semantic `character=` archetypes include `bright_lead`, `dark_lead`, `soft_pad`, `bass`, `percussion`/`perc`/`noise`/`drum`/`snare`/`hihat`, `kick`/`tom`, `bell`/`arp`/`ornament`, `harmony`/`counter`, and `echo`/`delay` (classified as accompaniment rather than `lead` so delayed echoes do not inflate lead metrics). Comments start with `#` (keeping `#` inside pitches such as `C#4/4`). Since v0.26.0 an instrument can name a catalog instrument directly with `INSTRUMENT <id> catalog=<instrument_id> [name="..."]` (short form `cat=`); this fills the instrument's `catalog_id`, and `dist`/`att`/`dec`/`sus`/`rel` on the same line are refused because the catalog sets the sound. Instruments that need player v2 (for example `chord_arp_major`, `lead_pure_vibrato`, or the Rhytmizer kit) make `--player-version auto` export format v2. DSL does not yet encode `PROGRAM_CHANGE` events, per-note glide, or per-note arpeggio commands; glide is available from the Python IR (`IRNote.glide_rate`) and arpeggios through the chord catalog instruments.
 
 ### Generating, Loading, and Using DSL with `arrange`
 
@@ -428,6 +456,14 @@ CH4 perc V11
 C3/2 R/2 C4/2 R/2 C3/2 C3/2 C4/2 R/2
 ```
 
+The same instruments can be taken from the SSOT catalog instead of being described by `character=`:
+
+```dsl
+INSTRUMENT lead catalog=lead_pure_vibrato
+INSTRUMENT chords cat=chord_arp_minor
+INSTRUMENT perc catalog=rhytmizer_snare
+```
+
 When `BASS 16BIT` is active, POKEY joins `CH1` (master) and `CH2` (slave divider) via `AUDCTL=$10`; `CH2` must remain empty or validation rejects with `BASS16_CHANNEL_CONFLICT`.
 
 ---
@@ -438,11 +474,18 @@ Stages A–E introduced an opt-in, hardware-validated instrument architecture la
 
 ### SSOT Catalog (`src/atari_music/instruments/catalog.json`)
 
-Validated by [src/atari_music/instruments/catalog.py](src/atari_music/instruments/catalog.py) (`atari-music/instrument-catalog/1`, catalog `0.1.0`), the SSOT catalog currently holds **16 curated instrument profiles** and **10 behaviors**:
+Validated by [src/atari_music/instruments/catalog.py](src/atari_music/instruments/catalog.py) (`atari-music/instrument-catalog/1`, catalog `0.1.0`), the SSOT catalog currently holds **31 curated instrument profiles** and **25 behaviors**. Run `atari-music list-instruments` for the live list; the full table with notes is in [docs/user-guide/instruments.md](docs/user-guide/instruments.md).
 
 * **8 `core_v1` profiles (`[OK]` on `xex_v1`, `xex_v2`, and `wav`):** Static ADSR or `octave_pulse` modulation — `lead_pure_sustain`, `lead_pure_pluck`, `lead_c1_octave_pulse`, `lead_buzz_steady`, `bass_16bit_pure`, `bass_15khz_pure`, `bass_16bit_poly5_growl`, `harmony_soft_square`.
-* **6 `core_v2_iter1` profiles (`[OK]` on implemented `xex_v2` and `wav`, rendered in WAV via v2 frame simulation):** Multi-step 50 Hz transient macros and pitch envelopes — `lead_attack_bite`, `bass_poly4_punch`, `perc_kick_tight`, `perc_snare_crisp`, `perc_hihat_closed`, `perc_tom_pitched`.
-* **2 `experimental_deferred` profiles (`[DEFERRED_FEATURE]` across targets):** `lead_hpf_pwm` (HPF XOR PWM) and `ornament_bell_arp` (arpeggio ornament), kept explicitly blocked alongside `core_v2_iter2` (delayed vibrato, pitch slides, arpeggios), 16-bit `CH3+CH4`, and built-in SAP export (`asap`) until later iterations.
+* **18 `core_v2_iter1` profiles (`[OK]` on `xex_v2` and `wav`):** Multi-step 50 Hz transient macros and pitch envelopes:
+  * `lead_attack_bite`, `bass_poly4_punch`, and the CH4 kit `perc_kick_tight`, `perc_snare_crisp`, `perc_hihat_closed`, `perc_tom_pitched`.
+  * Drums reverse-engineered from CMC+ and Rhytmizer (usable on any channel): `cmc_kick_stopa`, `cmc_hihat_open`, `cmc_tom_ltom`, `rhytmizer_closed_hihat`, and the v0.23.0 Rhytmizer kit `rhytmizer_bass_drum`, `rhytmizer_snare`, `rhytmizer_claps`, `rhytmizer_accent_hihat`, `rhytmizer_tom_high`, `rhytmizer_tom_mid`, `rhytmizer_tom_low`, `rhytmizer_wood_block`. These need player format v2 and do not work with the 15 kHz base clock. Four are marked *limited* (`PLAYABLE_WITH_LIMITATION`): the bass drum and the mid/low toms, whose original sweeps go below the 8-bit 64 kHz pure-tone floor (about 124 Hz), and the snare, whose tone body would need a second channel. None has been checked by ear on ASAP or real hardware yet.
+* **3 `core_v2_iter2` profiles (`[OK]` on `xex_v2` and `wav`):** `lead_pure_vibrato` (delayed vibrato, v0.24.0) and the chord arpeggio instruments `chord_arp_major` / `chord_arp_minor` (v0.25.0), which cycle the base note and two extra chord notes every frame.
+* **2 `experimental_deferred` profiles (`[DEFERRED_FEATURE]` across targets):** `lead_hpf_pwm` (HPF XOR PWM) and `ornament_bell_arp` (bell arpeggio ornament), kept blocked alongside 16-bit `CH3+CH4` and built-in SAP export (`asap`).
+
+**Poly4 bass tuning (v0.22.1):** 8-bit notes on the Poly4 distortion `$C0` (the default 8-bit bass sound) are tuned for Poly4's 15-step period (`ir.note_audf_8bit`) in both the WAV preview and the MADS export. They used to be tuned with the pure-tone formula, which played them about 2.9 octaves low and pinned most bass notes on AUDF `$FE`.
+
+**Per-note glide (v0.24.0):** `IRNote.glide_rate` slides from the previous note's pitch to the new one (`OPCODE_GLIDE`, format v2). It is set from the Python IR; the DSL has no glide syntax yet.
 
 ### Listing, Inspecting, and Validating Instruments
 
@@ -591,7 +634,7 @@ python -m atari_music.studio.ui.app examples/songs/Vaults-of-Nhyrmeth.dsl --cata
 
 * **Tab-Based Studio Workspace (`1120×760` default, fits `900×680` and `1366×768`):** Separates persistent global actions (**Open Composition**, **Revert Original**, **Render Preview**, **Export XEX...**) at the top, the global **Preset Bar** directly below, four workspace tabs (**Instruments** [default], **A/B Comparison**, **Arrangement**, **Diagnostics**) with independent scroll areas, and the persistent **TransportBar** at the bottom so playback and rendering controls remain visible regardless of active tab or window height.
 * **Non-destructive Loading & Revert:** Opens `AICompositionDoc` JSON, `IRSong` JSON, or Music DSL (`.dsl`) files via `load_studio_composition()`, detects hardware/channel configuration (`CH1+CH2` 16-bit pairing, `PROGRAM_CHANGE` fidelity checks), and restores the original snapshot with **Revert Original**.
-* **Channel Instrument Explorer, Arrangement Policies & Diagnostics:** Dynamically filters compatible SSOT catalog instruments per channel (`CH1..CH4`) in the **Instruments** tab, exposes `PROGRAM_CHANGE` policy (`preserve`/`replace`/`remove`), player version (`auto`/`v1`/`v2`), and target backend (`xex_v2`/`xex_v1`/`wav`) in the **Arrangement** tab, and surfaces blocking POKEY errors, hardware warnings (including explicit `LEGACY_VIBRATO_STRIPPED_ON_V2_PROMOTION` notices when v1-to-v2 promotion clears unsupported legacy vibrato), channel compatibility notes, render diagnostics, and preset scan errors in both alert banners and the dedicated **Diagnostics** tab. `target_backend` selects the active capability target (`xex_v2` Iteration 1, strict `xex_v1`, or `wav` preview), while `player_version` selects format resolution (`auto`/`v1`/`v2`): `xex_v1` constrains `auto` to `v1` and rejects `v2` (`TARGET_FORMAT_CONFLICT`), and `wav` preview allows `core_v2_iter1` + `wav_only` previews while XEX export always validates strictly against XEX v1/v2 hardware capabilities.
+* **Channel Instrument Explorer, Arrangement Policies & Diagnostics:** Dynamically filters compatible SSOT catalog instruments per channel (`CH1..CH4`) in the **Instruments** tab, exposes `PROGRAM_CHANGE` policy (`preserve`/`replace`/`remove`), player version (`auto`/`v1`/`v2`), and target backend (`xex_v2`/`xex_v1`/`wav`) in the **Arrangement** tab, and surfaces blocking POKEY errors, hardware warnings (including explicit `LEGACY_VIBRATO_STRIPPED_ON_V2_PROMOTION` notices when v1-to-v2 promotion clears unsupported legacy vibrato), channel compatibility notes, render diagnostics, and preset scan errors in both alert banners and the dedicated **Diagnostics** tab. `target_backend` selects the active capability target (`xex_v2`, strict `xex_v1`, or `wav` preview), while `player_version` selects format resolution (`auto`/`v1`/`v2`): `xex_v1` constrains `auto` to `v1` and rejects `v2` (`TARGET_FORMAT_CONFLICT`), and `wav` preview allows `core_v2_iter1`, `core_v2_iter2`, and `wav_only` previews while XEX export always validates strictly against XEX v1/v2 hardware capabilities.
 * **Explicit Background Preview & PCM Transport (`Render Preview`, `TransportBar`, `StudioAudioPlayer`):** Synthesizes WAV previews on demand on a worker thread (no automatic re-rendering on selection, preset apply, or A/B save/load changes), caches renders by deterministic configuration key (`RenderCacheKey`), and plays audio directly from memory via `QAudioSink` + `DualPcmStreamDevice` (`MM:SS / MM:SS` clock including tracks over 59 minutes, Play / Pause / Resume / Stop / Seek scrubbing, immediate OS file handle release after load).
   * **Stale Editor Preview semantics:** If you edit channel/policy settings *while* a previously started **Render Preview** is still synthesizing configuration `X`, that render still completes into the transport as `Last rendered (prior): X` with an explicit **OUTDATED PREVIEW** notice alongside your newer `Selected: Y` arrangement; clicking **Render Preview** again renders `Y` (or hits shared cache) and restores **Preview UP TO DATE**.
 * **A/B Comparison (`ABComparisonPanel` & `ComparisonSession`):** Compare two independent arrangement snapshots (**Variant A** and **Variant B**) of the same composition over the shared `RenderService` cache ([docs/development/studio-ab-manual-test.md](docs/development/studio-ab-manual-test.md)):
@@ -613,13 +656,13 @@ python -m atari_music.studio.ui.app examples/songs/Vaults-of-Nhyrmeth.dsl --cata
 ### WAV Synthesis (`pokey_synth.py` / `pokey_hw.py`)
 
 * Renders 50 Hz PAL POKEY register frames directly to 16-bit PCM mono 44.1 kHz `.wav` using the non-linear POKEY resistor-ladder DAC (`POKEY_DAC`), hardware-accurate `POLY4` (15-step, including modulo-3/5 stalls), `POLY5` (31-step XNOR gate), `POLY9` (511-step), and `POLY17` (131071-step) LFSRs, digital HPF XOR latches (`AUDCTL $02` CH2-by-CH4 and `$04` CH1-by-CH3), and 16-bit channel joining (`$10` CH1+CH2, `$08` CH3+CH4).
-* Songs using v2 features (`song_requires_v2()`) automatically render through `simulate_ir_song_frames(..., format_version=2)` so WAV previews reflect transient macros, pitch envelopes, and `PROGRAM_CHANGE` transitions accurately.
+* Songs using v2 features (`song_requires_v2()`) automatically render through `simulate_ir_song_frames(..., format_version=2)` so WAV previews reflect transient macros, pitch envelopes, vibrato, glide, arpeggios, and `PROGRAM_CHANGE` transitions accurately.
 
 ### MADS Export & Player Versions (`mads_exporter.py` & `player.asm`)
 
 * Exports Structure-of-Arrays (SoA) data tables for MOS 6502 indexing (`LDA table,X`).
 * **Format v1 (`SONG_FORMAT_VERSION = 1`)**: Default format; 6-byte static channel instrument records supporting ADSR envelopes and `MOD_OCTAVE_PULSE`.
-* **Format v2 (`SONG_FORMAT_VERSION_V2 = 2`)**: Supports up to `32` instruments (`MAX_V2_INSTRUMENTS = 32`), deduplicated shared macro directory (`1..8` steps of 4 bytes per step), signed 8-bit pitch envelopes, `CH1..CH4` initial assignment, and 4-byte `OPCODE_PROGRAM_CHANGE` (`$00, $00, $01, inst_idx`) events. See full binary specification in [docs/reference/song-format-v2.md](docs/reference/song-format-v2.md).
+* **Format v2 (`SONG_FORMAT_VERSION_V2 = 2`)**: Supports up to `32` instruments (`MAX_V2_INSTRUMENTS = 32`), deduplicated shared macro directory (`1..8` steps of 4 bytes per step), signed 8-bit pitch envelopes, `CH1..CH4` initial assignment, 4-byte `OPCODE_PROGRAM_CHANGE` (`$00, $00, $01, inst_idx`) events, delayed vibrato (`core_v2_iter2`), per-note glide (`OPCODE_GLIDE` `$02`), and chord arpeggios (`OPCODE_ARP_A` `$03` / `OPCODE_ARP_B` `$04`, whose parameter is the AUDF of an extra chord note for the next note). See full binary specification in [docs/reference/song-format-v2.md](docs/reference/song-format-v2.md).
 
 ### Atari XEX Binaries & Enforced Hardware Constraints
 
@@ -627,11 +670,9 @@ python -m atari_music.studio.ui.app examples/songs/Vaults-of-Nhyrmeth.dsl --cata
 * **Relocatability:** User addresses default to `--player-address 0x6000`, `--music-address 0x8000`, and `--zp-base 0x80`. The player reserves 10 Zero Page bytes (`PLAYER_ZP_BASE + 0..9`, `$80..$89` by default, keeping screen display pointers at `$8A..$8D` separate).
 * **CPU instruction set:** Official MOS 6502 opcodes only (no 65C02/65816 instructions).
 * **Hard size and layout enforcement ([src/atari_music/xex_layout.py](src/atari_music/xex_layout.py), [src/atari_music/player_budget.py](src/atari_music/player_budget.py), [docs/reference/xex-memory-layout.md](docs/reference/xex-memory-layout.md)):**
-  * **Player budget limit (`< 2048 bytes`):** Measured via `atari_music.player_budget.measure_player_size` (`src/atari_music/asm/player.asm`, code + BSS state) at **1785 bytes** (`263 bytes` headroom under `2048 B`). The complete `.xex` file itself has no 2 KB cap.
+  * **Player budget limit (`< 2560 bytes`):** Raised from 2048 B to 2.5 KB in v0.25.0 to make room for arpeggios. Measured via `atari_music.player_budget.measure_player_size` (`src/atari_music/asm/player.asm`, code + BSS state) at **2129 bytes** (`431 bytes` headroom). The complete `.xex` file itself has no size cap.
   * **Memory segment bounds:** All user load segments must lie strictly within **`$0400–$BFFF`** (`$A000–$BFFF` allowed intentionally; OS kernel `$C000–$CFFF`, hardware I/O `$D000–$DFFF`, OS ROM `$E000–$FFFF`, Zero Page, stack, and OS vectors are forbidden).
   * **Disjoint segments:** Overlapping XEX segments are rejected immediately (`xex_layout.validate_xex_file`).
-
-Pre-built v1 listening demos remain available in [stage11_xex/](stage11_xex/) (see [stage11_xex/README.md](stage11_xex/README.md) and [stage11_xex/memory_map.md](stage11_xex/memory_map.md)).
 
 ---
 
@@ -651,9 +692,9 @@ src/atari_music/
 ├── pokey_hw.py              # Hardware-exact POKEY LFSRs, clocks & envelope state machine
 ├── pokey_synth.py           # 44.1 kHz WAV renderer (LFSRs, HPF XOR, 16-bit joining, DAC)
 ├── mads_exporter.py         # Relocatable SoA MADS exporter (Format v1 & Format v2 + validator)
-├── player_budget.py         # MADS compilation check enforcing < 2048 B player budget
+├── player_budget.py         # MADS lookup (find_mads) & < 2560 B player budget check
 ├── xex_layout.py            # XEX parser and $0400-$BFFF disjoint segment layout verifier
-├── asm/player.asm           # Relocatable MOS 6502 player (v1 + v2 macro & pitch engines)
+├── asm/player.asm           # Relocatable MOS 6502 player (v1 + v2 macros, pitch envelopes, vibrato, glide, arpeggio)
 ├── instruments/             # Stage A-E SSOT instrument architecture
 │   ├── models.py            # Pydantic v2 InstrumentProfile, InstrumentBehavior, HardwareConstraints
 │   ├── catalog.py           # InstrumentCatalog loader & integrity validator
@@ -661,7 +702,7 @@ src/atari_music/
 │   ├── runtime.py           # Stateless POKEYRuntime capability & AUDCTL conflict checker
 │   └── planner.py           # Channel assignment, PROGRAM_CHANGE policy, v1/v2 resolution, arrange_ir_song
 ├── studio/                  # Atari Music Composer Studio (headless services + optional PySide6 UI)
-│   ├── models.py / loader.py / instruments.py / renderer.py / exporter.py / presets.py
+│   ├── models.py / loader.py / instruments.py / renderer.py / exporter.py / presets.py / comparison.py
 │   └── ui/                  # Optional PySide6 desktop GUI (atari-music-studio, preset_bar)
 ├── ai/                      # AI composition & analysis layer
 │   ├── schema.py            # AICompositionDoc v1 schema & ValidationReport
@@ -718,6 +759,14 @@ pytest -m "audio and not live" -q
 pytest tests/test_stage_c_player_v2_parity.py tests/test_stage_d_integration.py tests/test_stage_e_arrangement.py tests/test_studio_vertical_slice.py tests/test_studio_presets.py tests/test_studio_xex_export.py tests/test_rhythmic_density.py -v
 ```
 
+Tests that assemble the 6502 player (size budget, py65 parity with the Python frame model) need MADS and `py65` (`pip install -e ".[dev]"`); without MADS they are skipped.
+
+### Continuous Integration
+
+* [`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs on every pull request to `main`: it installs `.[dev]`, builds MADS from source for Linux (cached), and runs the test suite, so the player assembly and py65 parity tests run in CI instead of skipping. PySide6 is not installed there, so the Studio Qt UI tests skip in CI.
+* [`.github/workflows/release.yml`](.github/workflows/release.yml) runs after a merge to `main`: python-semantic-release bumps the version from the commit messages, tags the release, updates [CHANGELOG.md](CHANGELOG.md), and attaches the wheel to the [GitHub release](https://github.com/grzes71/atari-music-composer/releases).
+* [`.github/workflows/docs.yml`](.github/workflows/docs.yml) publishes the documentation site.
+
 ---
 
 ## Documentation
@@ -742,7 +791,7 @@ Deployment is automatic: [`.github/workflows/docs.yml`](.github/workflows/docs.y
 * [Documentation website](https://grzes71.github.io/atari-music-composer/) — user guide, architecture, CLI reference, and research programme record
 * [docs/reference/song-format-v2.md](docs/reference/song-format-v2.md) — Stage C binary & MADS `SONG_FORMAT_VERSION = 2` specification and measured 6502 player resource/cycle profile
 * [docs/reference/music-dsl.md](docs/reference/music-dsl.md) — Formal EBNF grammar, semantics, and benchmarks for Music DSL
-* [docs/reference/xex-memory-layout.md](docs/reference/xex-memory-layout.md) — XEX container parsing, `$0400–$BFFF` memory bounds, and `< 2048 B` player rule
+* [docs/reference/xex-memory-layout.md](docs/reference/xex-memory-layout.md) — XEX container parsing, `$0400–$BFFF` memory bounds, and `< 2560 B` player rule
 * [docs/reference/profile-integration.md](docs/reference/profile-integration.md) — External POKEY Sound Archaeology profile binding (`--sound-bank` / `--profile-bindings`)
 * [docs/reference/instrument-selection-cli.md](docs/reference/instrument-selection-cli.md) — Legacy Lead Library v0.1 (`--instrument PART=ID`) specification
 * [docs/research/stage14_final_synthesis.md](docs/research/stage14_final_synthesis.md) — Research synthesis motivating curated instrument catalogs and macros
