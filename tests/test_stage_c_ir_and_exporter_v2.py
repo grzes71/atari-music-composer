@@ -224,7 +224,14 @@ def test_v2_stream_validator_guards_all_corruption_cases() -> None:
 
     # Bad opcode, out-of-range instrument index
     with pytest.raises(StreamValidationError, match="opcode"):
+        validate_v2_track_bytes([0, 0, 5, 0, 71, 4, 15, 0xFF], 4)
+    with pytest.raises(StreamValidationError, match="opcode"):
+        validate_v2_track_bytes([0, 0, 0, 0, 71, 4, 15, 0xFF], 4)
+    with pytest.raises(StreamValidationError, match="ARP audf=0"):
         validate_v2_track_bytes([0, 0, 3, 0, 71, 4, 15, 0xFF], 4)
+    with pytest.raises(StreamValidationError, match="ARP audf=255"):
+        validate_v2_track_bytes([0, 0, 4, 255, 71, 4, 15, 0xFF], 4)
+    validate_v2_track_bytes([0, 0, 3, 56, 0, 0, 4, 47, 71, 4, 15, 0xFF], 4)
     with pytest.raises(StreamValidationError, match="GLIDE rate=0"):
         validate_v2_track_bytes([0, 0, 2, 0, 71, 4, 15, 0xFF], 4)
     validate_v2_track_bytes([0, 0, 2, 9, 71, 4, 15, 0xFF], 4)

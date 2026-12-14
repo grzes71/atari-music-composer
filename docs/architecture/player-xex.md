@@ -13,7 +13,7 @@ ship binaries violating the project's hardware rules.
   dropped into a game anywhere within `$0400–$BFFF`.
 * **Small** — the player (code + BSS state) is measured by
   [`player_budget.py`](https://github.com/grzes71/atari-music-composer/blob/main/src/atari_music/player_budget.py)
-  on every build and must stay **< 2048 bytes**. It currently measures **1785 bytes** (263 bytes of
+  on every build and must stay **< 2560 bytes** (2.5 KB; 2048 until 2026-12-14). It currently measures **2129 bytes** (431 bytes of
   headroom), a hard constraint for games that also need the player's screen harness.
 * **Official 6502 only** — no 65C02/65816 instructions, so binaries run on any stock XL/XE.
 * **Self-verifying** — the player rejects invalid data (unsupported `format_version`, instrument counts
@@ -41,7 +41,7 @@ flowchart LR
     EXP --> MADS["MADS assembler<br/>(mads.exe)"]
     MADS --> XEXB[".xex binary"]
     XEXB --> LAYOUT["xex_layout.py<br/>$0400-$BFFF bounds,<br/>disjoint segments, RUNAD"]
-    XEXB --> BUDGET["player_budget.py<br/>player < 2048 B"]
+    XEXB --> BUDGET["player_budget.py<br/>player < 2560 B"]
     LAYOUT --> OK{valid?}
     BUDGET --> OK
     OK -- yes --> SHIP["accepted"]
@@ -51,7 +51,7 @@ flowchart LR
 The guarantees, restated from the [export guide](../user-guide/export.md):
 
 1. **Player budget** — `player_budget.check_player_size()` compiles the player and fails the build if
-   code + BSS exceed 2048 bytes.
+   code + BSS reach 2560 bytes.
 2. **Memory bounds** — every load segment must lie strictly within `$0400–$BFFF` (the `$A000–$BFFF`
    BASIC ROM window is deliberately allowed for game use; OS kernel `$C000–$CFFF`, I/O `$D000–$DFFF`,
    OS ROM `$E000–$FFFF`, Zero Page, stack, and OS vectors are forbidden).

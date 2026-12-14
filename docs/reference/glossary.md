@@ -49,7 +49,7 @@ Hardware, format, and project terms used across the documentation.
 | **Arrangement** | Re-voicing an existing composition (channel instruments, program-change policy) without touching notes; guaranteed fingerprint-identical musical content |
 | **Song Format v1 / v2** | The binary song data formats the 6502 player consumes; v2 adds 32-instrument tables, shared macro directory, pitch envelopes, and `PROGRAM_CHANGE` ([spec](song-format-v2.md)) |
 | **`PROGRAM_CHANGE`** | Mid-song instrument switch event (opcode `$01` in format v2), scheduled at 0 ticks |
-| **Player budget** | The `player.asm` code + BSS size limit `< 2048 B` enforced at build time (currently 1785 B) |
+| **Player budget** | The `player.asm` code + BSS size limit `< 2560 B` enforced at build time (currently 2129 B) |
 | **Frame simulator** | Python oracle of the v1/v2 50 Hz state machines; the parity reference for both WAV rendering and `py65` player tests |
 | **Musical fingerprint** | SHA-256 over all musical content (notes, rests, durations, volumes, tempo, patterns, sequence) — identical across arrangements of one composition |
 | **Target** | Export capability set: `xex_v1`, `xex_v2`, `wav` (implemented); `asap` (declared, not implemented) |

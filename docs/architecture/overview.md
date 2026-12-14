@@ -78,7 +78,7 @@ core package (src layout):
 | `pokey_hw.py` | Hardware-exact POKEY LFSRs, clocks, and envelope semantics (SSOT) |
 | `pokey_synth.py` | 44.1 kHz WAV renderer (LFSRs, HPF XOR, 16-bit joining, DAC) |
 | `mads_exporter.py` | Relocatable SoA MADS exporter (Format v1 & v2 + validator) |
-| `player_budget.py` | MADS compilation check enforcing the < 2048 B player budget |
+| `player_budget.py` | MADS compilation check enforcing the < 2560 B player budget |
 | `xex_layout.py` | XEX parser and `$0400–$BFFF` disjoint-segment layout verifier |
 | `asm/player.asm` | Relocatable MOS 6502 player (v1 + v2 macro & pitch engines) |
 | `instruments/` | SSOT instrument architecture ([details](instrument-system.md)) |

@@ -578,7 +578,7 @@ def test_xex_v2_py65_open_choked_by_closed_hh_and_program_change(tmp_path: Path)
 def test_player_asm_budget_unchanged() -> None:
     require_local_artifact(MADS_EXE)
     size = measure_player_size(PLAYER_ASM, MADS_EXE)
-    assert size == 2017
+    assert size == 2129
     assert size < PLAYER_SIZE_LIMIT_BYTES
 
 

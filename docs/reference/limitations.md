@@ -33,7 +33,7 @@ Implemented targets: `xex_v1`, `xex_v2` (Format v2), and `wav` previews (v1 and 
 
 Explicitly **deferred / blocked** (fail loudly, never silently degrade):
 
-* Arpeggios (`core_v2_iter2` delayed vibrato and per-note glide are implemented in the v2 player).
+* Arpeggios with more than two extra notes, or on the 16-bit `CH1+CH2` pair (`core_v2_iter2` delayed vibrato, per-note glide and two-note arpeggios are implemented in the v2 player).
 * `experimental_deferred` catalog profiles — `lead_hpf_pwm` (HPF XOR PWM) and `ornament_bell_arp`
   (arpeggio ornament) are marked `[DEFERRED_FEATURE]` on all targets.
 * 16-bit `CH3+CH4` bass pairing in the production workflow (16-bit joins exist for CH1+CH2 songs via

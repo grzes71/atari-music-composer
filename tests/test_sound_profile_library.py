@@ -99,8 +99,8 @@ STAGE9_BASELINE = {
 #: from 1016 to 1144 bytes for the ADSR & muting fixes. Re-baselined again when CI first ran this
 #: test (MADS built from source on Linux): the Format v2 player (1785 bytes) had made the
 #: 1144-byte baseline stale, but no checkout with MADS had run the test since. Re-baselined for
-#: the 2017-byte player with vibrato and glide.
-STAGE9_XEX_BASELINE = "35be2a513ed70e8fec95550a8da01f2b1164bc0d27b83cfc1cc502181f0efa03"
+#: the 2129-byte player with vibrato, glide and arpeggio.
+STAGE9_XEX_BASELINE = "0cab9d93ce25277d4dca700f3e86240f8b7c9f6ec1f5f476720e3f69dffe1bdc"
 
 
 @pytest.fixture(scope="module")

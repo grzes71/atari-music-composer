@@ -50,7 +50,7 @@ A profile (`InstrumentProfile`) is the identity of a sound: `instrument_id`, `di
 | --- | --- | --- |
 | `core_v1` | Static ADSR / octave-pulse modulation | playable on `xex_v1`, `xex_v2`, `wav` |
 | `core_v2_iter1` | 50 Hz transient macros + pitch envelopes | `xex_v2` + WAV (v2 frame simulation) |
-| `core_v2_iter2` | Delayed vibrato (per-note glide is a song command, not a tier) | `[OK]` on `xex_v2` and v2 `wav` |
+| `core_v2_iter2` | Delayed vibrato and chord arpeggio (per-note glide and arpeggio are also song commands) | `[OK]` on `xex_v2` and v2 `wav` |
 | `experimental_deferred` | HPF XOR PWM, bell arps | explicitly blocked (`[DEFERRED_FEATURE]`) |
 | `wav_only` | Preview-only profiles | WAV preview, never XEX |
 

@@ -31,6 +31,8 @@ from atari_music.ir import (
     MACRO_NO_OFFSET,
     MAX_V2_INSTRUMENTS,
     MAX_V2_OPCODE,
+    OPCODE_ARP_A,
+    OPCODE_ARP_B,
     OPCODE_GLIDE,
     OPCODE_PROGRAM_CHANGE,
     IRInstrument,
@@ -123,6 +125,11 @@ class _ChannelState:
     glide_rate: int = 0
     glide_delta: int = 0
     glide_from: int = 0
+    arp_req_a: int = 0
+    arp_req_b: int = 0
+    arp_a: int = 0
+    arp_b: int = 0
+    arp_phase: int = 0
 
     # Stream cursor used during simulation: either memory address or list index
     ptr: int = 0
@@ -207,7 +214,7 @@ def _step_channel_envelope(ch: _ChannelState, tempo_divider: int, tick_counter: 
 
 
 def _step_channel_behavior(ch: _ChannelState, is_v2: bool) -> None:
-    """Apply C1 modulation + v2 pitch envelope, glide, vibrato and transient macro for one frame."""
+    """Apply C1 modulation + v2 arpeggio, pitch envelope, glide, vibrato and macro for one frame."""
     ch.out_dist = ch.dist
     ch.out_vol = ch.cur_vol
 
@@ -224,6 +231,17 @@ def _step_channel_behavior(ch: _ChannelState, is_v2: bool) -> None:
         return
     if ch.env_phase == 0 and not ch.macro_active:
         return
+
+    # 0. Arpeggio: base, A, (B), one frame each; it replaces the divider the later steps move
+    if ch.arp_a != 0:
+        if ch.arp_phase == 1:
+            ch.audf = ch.arp_a
+        elif ch.arp_phase == 2:
+            ch.audf = ch.arp_b
+        phase = ch.arp_phase + 1
+        if phase == 3 or (phase == 2 and ch.arp_b == 0):
+            phase = 0
+        ch.arp_phase = phase
 
     # 1. Pitch Envelope
     if ch.pitch_rem > 0:
@@ -276,6 +294,16 @@ def _step_channel_behavior(ch: _ChannelState, is_v2: bool) -> None:
                 ch.macro_cnt = ch.macro_steps[ch.macro_step_idx][0]
 
 
+def _store_param_command(ch: _ChannelState, opcode: int, param: int) -> None:
+    """Record a GLIDE / ARP_A / ARP_B parameter for the channel's next note or rest."""
+    if opcode == OPCODE_GLIDE:
+        ch.glide_req = param
+    elif opcode == OPCODE_ARP_A:
+        ch.arp_req_a = param
+    else:
+        ch.arp_req_b = param
+
+
 def _apply_instrument_to_channel(
     ch: _ChannelState, inst_idx: int, inst: _CompiledInstrument
 ) -> None:
@@ -309,10 +337,15 @@ def _trigger_note_on_channel(
     ch.glide_delta = 0
     glide_rate = ch.glide_req  # a GLIDE command applies to the next note or rest only
     ch.glide_req = 0
+    ch.arp_a = ch.arp_req_a  # so do the ARP commands
+    ch.arp_b = ch.arp_req_b
+    ch.arp_req_a = ch.arp_req_b = 0
+    ch.arp_phase = 0
 
     if ch.audf == 0 or ch.peak_vol == 0:
         ch.env_phase = 0
         ch.cur_vol = 0
+        ch.arp_a = 0
         return
 
     ch.sus_lvl = min(ch.sus, ch.peak_vol)
@@ -510,8 +543,8 @@ def simulate_v2_binary_frames(
                         return
                     opcode = _u8_at(ch.ptr + 2)
                     param = _u8_at(ch.ptr + 3)
-                    if opcode == OPCODE_GLIDE:
-                        ch.glide_req = param
+                    if opcode in (OPCODE_GLIDE, OPCODE_ARP_A, OPCODE_ARP_B):
+                        _store_param_command(ch, opcode, param)
                         ch.ptr += 4
                         continue
                     if opcode != OPCODE_PROGRAM_CHANGE or param >= len(instruments):
@@ -700,8 +733,8 @@ def simulate_ir_song_frames(
             if is_v2 and b0 == 0 and ch.ptr + 3 < len(buf) and buf[ch.ptr + 1] == 0:
                 opcode = buf[ch.ptr + 2]
                 param = buf[ch.ptr + 3]
-                if opcode == OPCODE_GLIDE:
-                    ch.glide_req = param
+                if opcode in (OPCODE_GLIDE, OPCODE_ARP_A, OPCODE_ARP_B):
+                    _store_param_command(ch, opcode, param)
                     ch.ptr += 4
                     continue
                 if opcode != OPCODE_PROGRAM_CHANGE or param >= len(instruments):

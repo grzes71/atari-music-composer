@@ -232,13 +232,20 @@ class InstrumentBehavior(BaseModel):
     def _validate_tier_alignment(self) -> "InstrumentBehavior":
         if self.uses_wav_only_contour and self.required_runtime_tier != "wav_only":
             raise ValueError("uses_wav_only_contour requires required_runtime_tier='wav_only'")
-        if (self.arpeggio_offsets or self.uses_hpf_xor) and self.required_runtime_tier not in (
-            "experimental_deferred",
-            "wav_only",
-        ):
+        if self.uses_hpf_xor and self.required_runtime_tier not in ("experimental_deferred", "wav_only"):
             raise ValueError(
-                "arpeggio_offsets and uses_hpf_xor must use required_runtime_tier='experimental_deferred' or 'wav_only'"
+                "uses_hpf_xor must use required_runtime_tier='experimental_deferred' or 'wav_only'"
             )
+        if self.arpeggio_offsets:
+            if self.required_runtime_tier in ("core_v1", "core_v2_iter1"):
+                raise ValueError(
+                    "arpeggio_offsets require required_runtime_tier='core_v2_iter2', "
+                    "'experimental_deferred' or 'wav_only'"
+                )
+            if self.required_runtime_tier == "core_v2_iter2":
+                from atari_music.ir import normalize_arpeggio
+
+                normalize_arpeggio(self.arpeggio_offsets)
         if self.vibrato is not None and self.required_runtime_tier in ("core_v1", "core_v2_iter1"):
             raise ValueError("vibrato requires required_runtime_tier='core_v2_iter2' (or later)")
         if (

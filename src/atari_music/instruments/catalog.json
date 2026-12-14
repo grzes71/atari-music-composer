@@ -605,6 +605,30 @@
       },
       "modulation_mode": "none",
       "allow_per_note_switch": true
+    },
+    {
+      "behavior_id": "beh_arp_major_v2",
+      "version": 1,
+      "required_runtime_tier": "core_v2_iter2",
+      "modulation_mode": "none",
+      "arpeggio_offsets": [
+        0,
+        4,
+        7
+      ],
+      "allow_per_note_switch": true
+    },
+    {
+      "behavior_id": "beh_arp_minor_v2",
+      "version": 1,
+      "required_runtime_tier": "core_v2_iter2",
+      "modulation_mode": "none",
+      "arpeggio_offsets": [
+        0,
+        3,
+        7
+      ],
+      "allow_per_note_switch": true
     }
   ],
   "instruments": [
@@ -1596,6 +1620,88 @@
         "source_kind": "curated_preset",
         "validation_status": "PLAYABLE",
         "notes": "Pure-tone sustain lead with delayed vibrato played by the v2 player: 15 frames (300 ms) of steady pitch, then a 6.25 Hz triangle of about +-27 cents (depth level 2: divider >> 6). Requires format v2. Not yet checked by ear on ASAP or real hardware."
+      }
+    },
+    {
+      "instrument_id": "chord_arp_major",
+      "display_name": "Major Chord Arpeggio (V2)",
+      "version": "1.0",
+      "family": "harmony",
+      "intended_roles": [
+        "harmony"
+      ],
+      "base_distortion": 160,
+      "envelope": {
+        "attack_frames": 0,
+        "decay_frames": 4,
+        "sustain_vol": 9,
+        "release_frames": 3,
+        "peak_vol": 13
+      },
+      "waveform_family": "pure",
+      "hardware_constraints": {
+        "divider_mode": "8bit",
+        "preferred_clock_hz": "64khz",
+        "required_audctl_bits": 0,
+        "forbidden_audctl_bits": 0,
+        "poly4_safe_tuning": false,
+        "midi_range": [
+          48,
+          84
+        ],
+        "channels_allowed": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "behavior_id": "beh_arp_major_v2",
+      "provenance": {
+        "source_kind": "curated_preset",
+        "validation_status": "PLAYABLE",
+        "notes": "Pure-tone major (0, 4, 7) chord played on one channel by the v2 player: it steps through the root, the third and the fifth once per 50 Hz frame. Play the chord's root note. Requires format v2. Not yet checked by ear on ASAP or real hardware."
+      }
+    },
+    {
+      "instrument_id": "chord_arp_minor",
+      "display_name": "Minor Chord Arpeggio (V2)",
+      "version": "1.0",
+      "family": "harmony",
+      "intended_roles": [
+        "harmony"
+      ],
+      "base_distortion": 160,
+      "envelope": {
+        "attack_frames": 0,
+        "decay_frames": 4,
+        "sustain_vol": 9,
+        "release_frames": 3,
+        "peak_vol": 13
+      },
+      "waveform_family": "pure",
+      "hardware_constraints": {
+        "divider_mode": "8bit",
+        "preferred_clock_hz": "64khz",
+        "required_audctl_bits": 0,
+        "forbidden_audctl_bits": 0,
+        "poly4_safe_tuning": false,
+        "midi_range": [
+          48,
+          84
+        ],
+        "channels_allowed": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "behavior_id": "beh_arp_minor_v2",
+      "provenance": {
+        "source_kind": "curated_preset",
+        "validation_status": "PLAYABLE",
+        "notes": "Pure-tone minor (0, 3, 7) chord played on one channel by the v2 player: it steps through the root, the third and the fifth once per 50 Hz frame. Play the chord's root note. Requires format v2. Not yet checked by ear on ASAP or real hardware."
       }
     }
   ]

@@ -63,6 +63,8 @@ from atari_music.ir import (
     MAX_V2_INSTRUMENTS,
     MAX_V2_MACRO_STEPS,
     MAX_V2_OPCODE,
+    OPCODE_ARP_A,
+    OPCODE_ARP_B,
     OPCODE_GLIDE,
     OPCODE_PROGRAM_CHANGE,
     IRInstrument,
@@ -78,6 +80,7 @@ from atari_music.ir import (
     note_audf_8bit,
     note_distortion,
     note_name_to_midi,
+    normalize_arpeggio,
     plan_v2_pattern_streams,
     resolve_audctl_mode,
     song_requires_v2,
@@ -177,6 +180,8 @@ def validate_v2_track_bytes(track_bytes: Sequence[int], instrument_count: int) -
                 )
             if opcode == OPCODE_GLIDE and not (1 <= param <= 255):
                 raise StreamValidationError(f"GLIDE rate={param} out of 1..255 at offset {idx}")
+            if opcode in (OPCODE_ARP_A, OPCODE_ARP_B) and not (1 <= param <= 0xFE):
+                raise StreamValidationError(f"ARP audf={param} out of 1..$FE at offset {idx}")
             consecutive_cmds += 1
             if consecutive_cmds > MAX_V2_CONSECUTIVE_COMMANDS:
                 raise StreamValidationError(
@@ -263,6 +268,13 @@ def _validate_and_build_v2_tables(
                 raise StreamValidationError(f"instrument {inst.name!r} pitch step {pe.step_delta} out of -16..16")
         if inst.vibrato is not None and inst.is_16bit:
             raise StreamValidationError(f"instrument {inst.name!r}: vibrato needs an 8-bit channel")
+        if inst.arpeggio:
+            if inst.is_16bit:
+                raise StreamValidationError(f"instrument {inst.name!r}: arpeggio needs an 8-bit channel")
+            try:
+                normalize_arpeggio(inst.arpeggio)
+            except ValueError as exc:
+                raise StreamValidationError(f"instrument {inst.name!r}: {exc}") from exc
 
     if song.initial_channel_instruments is not None:
         for ch in range(1, 5):
@@ -276,7 +288,20 @@ def _validate_and_build_v2_tables(
         for ch, notes in pat.tracks.items():
             for n in notes:
                 if n.arpeggio_offsets:
-                    raise StreamValidationError("arpeggio_offsets are deferred past v2 Iter 1")
+                    try:
+                        normalize_arpeggio(n.arpeggio_offsets)
+                    except ValueError as exc:
+                        raise StreamValidationError(f"pattern {pat.id} ch {ch}: {exc}") from exc
+                n_inst = song.instruments[id_to_index[n.instrument_id]] if n.instrument_id in id_to_index else None
+                if (
+                    not n.is_rest
+                    and (n.arpeggio_offsets or (n_inst is not None and n_inst.arpeggio))
+                    and (audctl_val & AUDCTL_JOIN_1_2_16BIT)
+                    and ch in (1, 2)
+                ):
+                    raise StreamValidationError(
+                        f"pattern {pat.id} ch {ch}: arpeggio is not supported on the 16-bit CH1+CH2 pair"
+                    )
                 if n.slide_semitones != 0:
                     raise StreamValidationError("slide_semitones are deferred past v2 Iter 1")
                 if n.glide_rate and (audctl_val & AUDCTL_JOIN_1_2_16BIT) and ch in (1, 2):
