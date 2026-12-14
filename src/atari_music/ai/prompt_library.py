@@ -289,7 +289,9 @@ DSL_INSTRUMENT_DIRECTIVE_HELP = """5. Optional instrument shaping (header area, 
    INSTRUMENT <id> [character=<role>] [att=<frames>] [dec=<frames>] [sus=<0..15>] [rel=<frames>]
    e.g. INSTRUMENT arp character=bell dec=3 sus=4 rel=1    (short plucky arpeggio)
    e.g. INSTRUMENT echo character=echo sus=8 rel=3         (delayed echo voice; never character=lead or bright_lead)
-   Use the same <id> in channel headers (CH2 ARP V7). Omit it to use defaults inferred from the id name."""
+   Use the same <id> in channel headers (CH2 ARP V7). Omit it to use defaults inferred from the id name.
+   To use a catalog instrument by name, add catalog=<instrument_id> (only ids from the catalog list):
+   e.g. INSTRUMENT chord catalog=chord_arp_major            (one-channel major chord arpeggio, needs player v2)"""
 
 
 @lru_cache(maxsize=1)
