@@ -1,6 +1,32 @@
 # CHANGELOG
 
 
+## v0.23.0 (2026-12-14)
+
+### Features
+
+- **instruments**: Add the Rhytmizer drum kit as v2 macro instruments
+  ([`aee4509`](https://github.com/grzes71/atari-music-composer/commit/aee4509ed47b89ecc7714cfe9addd9fe741cc8f5))
+
+Adds bass drum, snare, claps, accent hi-hat, three toms and wood block from Rhytmizer (MUNSIE, 1986)
+  to the catalog as 50 Hz single-channel transient macros, adapted from the reverse-engineered
+  register traces. Sounds limited by the 124 Hz pure-tone floor or a dropped second channel are
+  marked PLAYABLE_WITH_LIMITATION. player.asm is unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhnihGbsDVkrr4Z7oLo
+
+### Testing
+
+- **studio**: Cover the Rhytmizer kit in Studio's picker and render path
+  ([`115db30`](https://github.com/grzes71/atari-music-composer/commit/115db30305602e9310e74f78c13c5b03e4ccc8e1))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhnihGbsDVkrr4Z7oLo
+
+
 ## v0.22.1 (2026-12-14)
 
 ### Bug Fixes
