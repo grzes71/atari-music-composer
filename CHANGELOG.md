@@ -1,6 +1,40 @@
 # CHANGELOG
 
 
+## v0.25.0 (2026-12-14)
+
+### Features
+
+- **player**: Chord arpeggio in format v2 and a 2560-byte player limit
+  ([`f671081`](https://github.com/grzes71/atari-music-composer/commit/f671081fb9b146299f4e672bd63876677eb70e9e))
+
+Two new track commands, OPCODE_ARP_A ($03) and OPCODE_ARP_B ($04), carry the AUDF of up to two extra
+  chord notes for the next note; the player then cycles the note's own divider and those values one
+  50 Hz frame each. The exporter writes them from IRNote.arpeggio_offsets or the instrument's
+  arpeggio (tier core_v2_iter2), tuning each extra note like the note itself. Mirrored in both
+  Python frame models; refused on v1 and on the 16-bit CH1+CH2 pair.
+
+Adds chord_arp_major and chord_arp_minor to the catalog. Greg raised the player size limit from 2048
+  to 2560 bytes to make room.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhnihGbsDVkrr4Z7oLo
+
+### Testing
+
+- Record the 2129-byte player, new XEX layout/hash and arpeggio cycle budget
+  ([`133720e`](https://github.com/grzes71/atari-music-composer/commit/133720efac40006d97bcffe93ea4189fb058e9ef))
+
+CI assembled the player with arpeggios at 2129 bytes (431 bytes under the 2560-byte limit). All py65
+  parity cases pass. The worst case (all four channels change instrument, glide, arpeggiate and
+  start vibrato on one tick) takes about 8720 cycles, about 25% of a PAL frame.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhnihGbsDVkrr4Z7oLo
+
+
 ## v0.24.0 (2026-12-14)
 
 ### Continuous Integration
