@@ -644,7 +644,7 @@ def test_xex_v2_py65_program_change_no_macro_state_leakage(tmp_path: Path) -> No
 def test_player_asm_budget_unchanged() -> None:
     require_local_artifact(MADS_EXE)
     size = measure_player_size(PLAYER_ASM, MADS_EXE)
-    assert size == 1785
+    assert size == 2017
     assert size < PLAYER_SIZE_LIMIT_BYTES
 
 

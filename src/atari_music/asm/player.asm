@@ -246,7 +246,7 @@ load_inst_loop:
 ; load_v2_inst_ch
 ; Loads all V2_SOA_ROWS SoA bytes for instrument Y into channel X (0..3). Preserves X.
 ; Row r of the song table sits at inst_soa + r*N + Y; Y walks the rows by adding N and
-; carries into the pointer's high byte. Timing: ~40 cycles per row.
+; carries into the pointer's high byte. Timing: ~36 cycles per row.
 ; Clobbers: A, Y, zp_tmp_ptr.
 ; =============================================================================
 .proc load_v2_inst_ch
@@ -255,8 +255,6 @@ load_inst_loop:
     sta zp_tmp_ptr              ; 3 cy
     lda inst_soa_hi             ; 4 cy
     sta zp_tmp_ptr + 1          ; 3 cy
-    lda #V2_SOA_ROWS            ; 2 cy
-    sta tmp_soa_row             ; 4 cy
 @row_loop:
     lda (zp_tmp_ptr),y          ; 5+ cy
     sta ch_dist,x               ; 5 cy: stride-4 SoA targets ch_dist..ch_vib_cfg
@@ -271,8 +269,8 @@ load_inst_loop:
     inx                         ; 2 cy
     inx                         ; 2 cy
     inx                         ; 2 cy
-    dec tmp_soa_row             ; 6 cy
-    bne @row_loop               ; 3 cy
+    cpx #(V2_SOA_ROWS * 4)      ; 2 cy: X = channel + 4 * rows done
+    bcc @row_loop               ; 3 cy
     ldx tmp_ch_x                ; 4 cy
     rts                         ; 6 cy
 .endp
@@ -1303,7 +1301,6 @@ ch_glide_from   .byte 0, 0, 0, 0    ; divider of the channel's last sounding not
 ; Scratch scalar temporaries in BSS (zero extra ZP bytes used!)
 cmd_guard       .byte 0
 tmp_ch_x        .byte 0
-tmp_soa_row     .byte 0
 tmp_ptr_adv     .byte 0
 tmp_delta       .byte 0
 tmp_m_flags     .byte 0
