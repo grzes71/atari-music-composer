@@ -10,6 +10,8 @@ import wave
 import numpy as np
 import pytest
 
+from atari_music.player_budget import DEFAULT_MADS
+
 from atari_music import frame_simulator, ir, pokey_hw, pokey_synth
 from atari_music.constants import DISTORTION_PURE_TONE
 from atari_music.instruments import load_instrument_catalog
@@ -29,7 +31,7 @@ from tests.test_xex_e2e_py65 import run_xex_in_py65
 pytestmark = [pytest.mark.core, pytest.mark.audio]
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-MADS_EXE = REPO_ROOT / "tools" / "mads" / "mads.exe"
+MADS_EXE = DEFAULT_MADS
 ASAPCONV_EXE = REPO_ROOT / "tools" / "asap_all" / "asapconv.exe"
 PLAYER_ASM = REPO_ROOT / "src" / "atari_music" / "asm" / "player.asm"
 

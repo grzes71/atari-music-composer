@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+from atari_music.player_budget import DEFAULT_MADS
+
 from atari_music import composer_v4, pokey_hw
 from atari_music.constants import (
     AUDCTL_HIPASS_CH1_CH3,
@@ -45,7 +47,7 @@ from atari_music.mads_exporter import (
 pytestmark = pytest.mark.core
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-MADS = REPO_ROOT / "tools" / "mads" / "mads.exe"
+MADS = DEFAULT_MADS
 
 
 def _assemble_payload_size(asm_text: str, tmp_path: Path, name: str) -> int:

@@ -6,7 +6,6 @@ from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
-import shutil
 import tempfile
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -40,17 +39,11 @@ def companion_arrangement_json_path(output_path: Path) -> Path:
 
 
 def resolve_default_mads_path() -> Optional[Path]:
-    """Locate bundled ``tools/mads/mads.exe`` or ``mads`` on ``PATH``."""
-    bundled = _REPO_ROOT / "tools" / "mads" / "mads.exe"
-    if bundled.is_file():
-        return bundled
-    for candidate_name in ("mads", "mads.exe"):
-        found = shutil.which(candidate_name)
-        if found:
-            p = Path(found)
-            if p.is_file():
-                return p
-    return None
+    """Locate MADS the same way the CLI does (see :func:`atari_music.player_budget.find_mads`)."""
+    from atari_music.player_budget import find_mads
+
+    found = find_mads()
+    return found if found is not None and found.is_file() else None
 
 
 def resolve_default_player_asm() -> Optional[Path]:

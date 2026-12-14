@@ -81,6 +81,14 @@ def raw(result: Dict[str, Any]) -> Dict[Tuple[str, str], np.ndarray]:
 # 1. the prototype renderer is the production renderer
 # ---------------------------------------------------------------------------
 class TestRendererEquivalence:
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "Experiment 26 froze a copy of the phase-based renderer; production pokey_synth was "
+            "replaced by the cycle-accurate LFSR renderer in commit 1015e95 (Format v2), so the "
+            "two no longer agree sample for sample. Strict: an unexpected pass is reported."
+        ),
+    )
     def test_the_experimental_renderer_matches_the_production_one(
         self, streams: Dict[Tuple[str, str], np.ndarray]
     ) -> None:

@@ -24,6 +24,7 @@ from click.testing import CliRunner
 
 from atari_music import stage15, stage21, stage23
 from atari_music.cli import cli
+from conftest import require_archaeology_corpus
 
 pytestmark = pytest.mark.experimental
 
@@ -42,6 +43,7 @@ requires_control = pytest.mark.skipif(
 @pytest.fixture(scope="session")
 def evidence() -> Dict[str, Any]:
     """Both corpora, measured once, shared by every test that needs the records."""
+    require_archaeology_corpus(stage23.DEFAULT_ARCHAEOLOGY_DIR)
     return {
         "historical": stage23.load_historical_evidence(),
         "control": stage23.load_control_evidence(),
@@ -543,6 +545,7 @@ class TestArtefactsAndDeterminism:
         assert "no production code" in manifest["stop_condition"]
         assert manifest["reproducibility"]["byte_identical"]
 
+    @requires_corpus
     def test_a_repeated_run_is_byte_identical(self, tmp_path: Path) -> None:
         first = stage23.run_analysis()
         second = stage23.run_analysis()
@@ -582,6 +585,7 @@ class TestReadOnlyAudit:
             assert relative in hashes
             assert hashes[relative], relative
 
+    @requires_corpus
     def test_the_audit_covers_the_traces_and_compositions(self) -> None:
         hashes = stage23.input_hashes()
         assert any(key.startswith("trace/") for key in hashes)
@@ -633,6 +637,7 @@ class TestCli:
         assert result.exit_code == 0, result.output
         assert "residual" in result.output.lower()
 
+    @requires_corpus
     def test_a_run_writes_its_artefacts(self, tmp_path: Path) -> None:
         reports = tmp_path / "r"
         docs = tmp_path / "d"

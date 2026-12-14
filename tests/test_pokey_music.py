@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pytest
 
+from atari_music.player_budget import DEFAULT_MADS
+
 from atari_music.constants import (
     AUDCTL_15KHZ,
     AUDCTL_CH1_179MHZ,
@@ -825,7 +827,7 @@ def test_mads_end_to_end_compilation_and_relocation():
     from atari_music.api import generate_music
     from atari_music.mads_exporter import export_mads_asm
 
-    mads_exe = Path("tools/mads/mads.exe")
+    mads_exe = DEFAULT_MADS
     require_local_artifact(mads_exe)
 
     # 1. Generate song via API
@@ -875,7 +877,7 @@ def test_mads_compilation_all_6_profiles():
     from atari_music.mads_exporter import export_mads_asm
     from atari_music import stage15
 
-    mads_exe = Path("tools/mads/mads.exe")
+    mads_exe = DEFAULT_MADS
     require_local_artifact(mads_exe)
     profiles = ["title", "exploration", "action", "funny", "dungeon", "ending"]
 
@@ -945,7 +947,7 @@ def test_stage11_zero_page_relocation_and_dungeon_16bit():
     """Etap 11: Verify Zero Page reconfigurability, Dungeon 16-bit bass audit, and API call sequences."""
     import sys
     root = Path(__file__).resolve().parent.parent
-    require_local_artifact(root / "tools" / "mads" / "mads.exe")
+    require_local_artifact(DEFAULT_MADS)
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
     from scripts.verify_stage11_runtime import (
@@ -957,6 +959,9 @@ def test_stage11_zero_page_relocation_and_dungeon_16bit():
     for name, ok in zp_res.items():
         assert ok is True, f"Zero Page verification failed for {name}"
 
+    # The dungeon and API checks read the Stage 11 XEX builds that
+    # scripts/build_stage11_xex.py generates locally (gitignored stage11_xex/).
+    require_local_artifact(root / "stage11_xex" / "dungeon.asm")
     dungeon_res = verify_dungeon_16bit_bass()
     for check, ok in dungeon_res.items():
         assert ok is True, f"Dungeon 16-bit check failed for {check}"

@@ -2,14 +2,56 @@
 
 from __future__ import annotations
 
+import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Union
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PLAYER_ASM = REPO_ROOT / "src" / "atari_music" / "asm" / "player.asm"
-DEFAULT_MADS = REPO_ROOT / "tools" / "mads" / "mads.exe"
+
+#: Environment variable naming the MADS executable explicitly.
+MADS_ENV = "ATARI_MUSIC_MADS"
+#: Where a repository checkout keeps a local MADS build (gitignored ``tools/``).
+BUNDLED_MADS_DIR = REPO_ROOT / "tools" / "mads"
+_BUNDLED_MADS_NAMES = ("mads.exe", "mads")
+_PATH_MADS_NAMES = ("mads", "mads.exe")
+
+
+def find_mads(explicit: Optional[Union[str, Path]] = None) -> Optional[Path]:
+    """Locate the MADS assembler on any operating system.
+
+    Search order, first match wins:
+
+    1. ``explicit`` (a ``--mads`` option or ``mads_bin`` argument), returned as given so the
+       caller can report a precise "not found" for a path the user typed;
+    2. the ``ATARI_MUSIC_MADS`` environment variable, likewise returned as given;
+    3. ``tools/mads/mads.exe`` or ``tools/mads/mads`` in the repository checkout;
+    4. ``mads`` or ``mads.exe`` on ``PATH``.
+
+    Returns ``None`` when nothing is found.
+    """
+    if explicit:
+        return Path(explicit)
+    env_value = os.environ.get(MADS_ENV)
+    if env_value:
+        return Path(env_value)
+    for name in _BUNDLED_MADS_NAMES:
+        candidate = BUNDLED_MADS_DIR / name
+        if candidate.is_file():
+            return candidate
+    for name in _PATH_MADS_NAMES:
+        found = shutil.which(name)
+        if found and Path(found).is_file():
+            return Path(found)
+    return None
+
+
+#: The MADS executable this process found at import time, or the historical Windows location
+#: when none was found (so callers that check ``.exists()`` still get a clear "missing" path).
+DEFAULT_MADS = find_mads() or BUNDLED_MADS_DIR / "mads.exe"
 
 #: Zero-page bytes the player consumes from the caller (``PLAYER_ZP_BASE + 0..9``).
 PLAYER_ZERO_PAGE_BYTES = 10

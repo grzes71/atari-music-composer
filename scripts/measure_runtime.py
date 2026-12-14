@@ -6,9 +6,10 @@ import json
 
 from atari_music.api import generate_music
 from atari_music.mads_exporter import export_mads_asm
+from atari_music.player_budget import DEFAULT_MADS
 
 def measure_player_code_size() -> int:
-    mads_exe = Path("tools/mads/mads.exe")
+    mads_exe = DEFAULT_MADS
     # Compile player alone with dummy song
     src = """
     org $6000
@@ -24,7 +25,7 @@ player_end:
     return bin_p.stat().st_size
 
 def measure_song_data_size(song_asm_path: Path) -> int:
-    mads_exe = Path("tools/mads/mads.exe")
+    mads_exe = DEFAULT_MADS
     # Use forward slashes for MADS icl
     rel_path = song_asm_path.as_posix()
     src = f"""
@@ -41,7 +42,7 @@ def measure_song_data_size(song_asm_path: Path) -> int:
 def run_benchmarks():
     out_dir = Path("experiments/mads_player_builds")
     out_dir.mkdir(parents=True, exist_ok=True)
-    mads_exe = Path("tools/mads/mads.exe")
+    mads_exe = DEFAULT_MADS
 
     player_size = measure_player_code_size()
     print(f"=== PLAYER CODE SIZE: {player_size} bytes ===")

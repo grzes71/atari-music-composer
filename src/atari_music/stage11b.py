@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
+from atari_music import research_paths
 from atari_music.ai.client import generate_music_from_composition
 from atari_music.ir import FRAME_RATE_HZ, compile_ir_to_pokey_frames
 from atari_music.pokey_synth import render_pokey_samples
@@ -39,7 +40,7 @@ DEFAULT_BANK_DIR = REPO_ROOT / "tests" / "data" / "sound_profiles" / "bank"
 DEFAULT_REPORTS_DIR = REPO_ROOT / "reports"
 DEFAULT_STAGE11_DIR = DEFAULT_REPORTS_DIR / "stage11"
 DEFAULT_DOCS_DIR = REPO_ROOT / "docs"
-DEFAULT_ARCHAEOLOGY_DIR = Path(r"C:\Users\grzes\Documents\Projects\pokey-sound-architecture")
+DEFAULT_ARCHAEOLOGY_DIR = research_paths.default_archaeology_dir()
 
 ANALYSIS_VERSION = "stage11b/1"
 

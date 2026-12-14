@@ -3,6 +3,8 @@
 from pathlib import Path
 import pytest
 
+from atari_music.player_budget import DEFAULT_MADS
+
 from atari_music.ai.analysis import (
     calculate_bpm_frames_per_tick,
     calculate_composition_duration,
@@ -281,7 +283,7 @@ def test_6502_player_multi_pattern_sequence_advance_regression(tmp_path):
     from pathlib import Path
     from conftest import require_local_artifact
 
-    require_local_artifact(Path("tools/mads/mads.exe"))
+    require_local_artifact(DEFAULT_MADS)
     from py65.devices.mpu6502 import MPU
     from atari_music.ai.client import build_xex_from_composition
 
@@ -370,7 +372,7 @@ def test_xex_harness_graphical_timer_display(tmp_path):
     from conftest import require_local_artifact
     from atari_music.ai.client import build_xex_from_composition
 
-    require_local_artifact(Path("tools/mads/mads.exe"))
+    require_local_artifact(DEFAULT_MADS)
 
     doc = _make_composition(
         patterns_def=[("P1", 32)],
@@ -398,7 +400,7 @@ def test_xex_harness_channel_mute_and_colors(tmp_path: Path):
     """Verify XEX harness includes channel muting via keys 1-4 and dark green background/border ($C4)."""
     from conftest import require_local_artifact
     from atari_music.ai.client import build_xex_from_composition
-    require_local_artifact(Path("tools/mads/mads.exe"))
+    require_local_artifact(DEFAULT_MADS)
 
     doc = _make_composition(
         patterns_def=[("P1", 16)],

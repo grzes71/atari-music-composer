@@ -3,10 +3,12 @@
 import subprocess
 from pathlib import Path
 
+from atari_music.player_budget import DEFAULT_MADS
+
 def test_relocation():
     addresses = ["$6000", "$7000", "$8000", "$A000"]
-    mads_exe = Path("tools/mads/mads.exe")
-    assert mads_exe.exists(), "tools/mads/mads.exe not found"
+    mads_exe = DEFAULT_MADS
+    assert mads_exe.exists(), f"MADS not found at {mads_exe}"
 
     for addr in addresses:
         src = f"""

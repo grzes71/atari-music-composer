@@ -243,6 +243,7 @@ class TestDuplicateGroups:
 
     def test_a_modified_package_wav_is_refused(self, bank: Any, tmp_path: Path) -> None:
         """Byte identity is enforced, not asserted after the fact."""
+        _require_package()
         manifest = json.loads((PACKAGE_DIR / "manifest.json").read_text(encoding="utf-8"))
         entry = manifest["samples"][0]
         torn = tmp_path / "torn.wav"

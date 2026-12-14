@@ -6,8 +6,10 @@ import subprocess
 from pathlib import Path
 from typing import Dict, List, Tuple
 
+from atari_music.player_budget import DEFAULT_MADS
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
-MADS_EXE = ROOT_DIR / "tools" / "mads" / "mads.exe"
+MADS_EXE = DEFAULT_MADS
 XEX_DIR = ROOT_DIR / "stage11_xex"
 SCRATCH_DIR = ROOT_DIR / "scratch"
 

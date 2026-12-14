@@ -206,9 +206,7 @@ class TestContexts:
         assert e30.context_source(e30.CONTEXT_COMPOSITION) == (
             "examples/songs/Vaults-of-Nhyrmeth.dsl"
         )
-        assert hashlib.sha256(e30.DEFAULT_COMPOSITION.read_bytes()).hexdigest() == (
-            e30.COMPOSITION_SHA256
-        )
+        assert e30.composition_sha256(e30.DEFAULT_COMPOSITION) == e30.COMPOSITION_SHA256
         baseline = e30.baseline_stream(e30.CONTEXT_COMPOSITION)
         assert baseline.shape[0] == 2280
         assert e30.context_song(e30.CONTEXT_COMPOSITION).uses_16bit_bass is True

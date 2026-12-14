@@ -17,7 +17,7 @@ pip install openai py65             # optional: live AI tests / 6502 emulation t
 
 Local-only tooling (gitignored, not in the public checkout):
 
-* **MADS** — place at `tools/mads/mads.exe` (Windows) or on `PATH`; needed to compile `.xex` binaries
+* **MADS** — needed to compile `.xex` binaries. Found in this order: `--mads PATH`, the `ATARI_MUSIC_MADS` environment variable, `tools/mads/mads.exe` or `tools/mads/mads`, then `mads` on `PATH`
   and run MADS/ASAP-dependent tests. Tests skip cleanly via `tests/conftest.py`'s
   `require_local_artifact()` helper when it is absent.
 * **AltirraSDL / AltirraBridge SDK** — optional full-system emulator tests (`emulator` marker).

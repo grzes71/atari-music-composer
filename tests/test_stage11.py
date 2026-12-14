@@ -16,12 +16,17 @@ from click.testing import CliRunner
 
 from atari_music import stage11a
 from atari_music.cli import cli
+from conftest import require_local_artifact
+
+#: Upstream Stage 9E records (gitignored ``reports/``) that both Stage 11 parts read.
+STAGE9E_REPORTS = stage11a.DEFAULT_REPORTS_DIR / "stage9e"
 
 pytestmark = pytest.mark.experimental
 
 
 @pytest.fixture(scope="module")
 def bundle() -> Dict[str, Any]:
+    require_local_artifact(STAGE9E_REPORTS / "pipeline_fields.json")
     return stage11a.build_synthesis()
 
 
@@ -38,6 +43,7 @@ class TestDeterminism:
         assert "generated" not in text and "timestamp" not in text
 
     def test_writing_twice_is_byte_identical(self, tmp_path: Path) -> None:
+        require_local_artifact(STAGE9E_REPORTS / "pipeline_fields.json")
         a = stage11a.write_synthesis(
             stage11a.build_synthesis(), stage11_dir=tmp_path / "a", docs_dir=tmp_path / "a"
         )
@@ -206,6 +212,7 @@ from atari_music import stage11b  # noqa: E402
 
 @pytest.fixture(scope="module")
 def experiment() -> Dict[str, Any]:
+    require_local_artifact(STAGE9E_REPORTS / "duplicate_groups.json")
     return stage11b.run_experiment()
 
 
@@ -276,6 +283,7 @@ class TestClassification:
 
 class TestReproducibility:
     def test_writing_twice_is_byte_identical(self, tmp_path: Path) -> None:
+        require_local_artifact(STAGE9E_REPORTS / "duplicate_groups.json")
         a = stage11b.write_experiment(
             stage11b.run_experiment(), stage11_dir=tmp_path / "a", docs_dir=tmp_path / "a"
         )

@@ -9,6 +9,8 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+
+from atari_music.player_budget import DEFAULT_MADS
 from click.testing import CliRunner
 
 from atari_music.api import arrange_song, generate_music
@@ -35,7 +37,7 @@ from atari_music.xex_layout import validate_xex_file
 pytestmark = pytest.mark.core
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-MADS = REPO_ROOT / "tools" / "mads" / "mads.exe"
+MADS = DEFAULT_MADS
 
 
 def _file_sha256(path: Path) -> str:

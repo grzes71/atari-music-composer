@@ -17,6 +17,12 @@ from click.testing import CliRunner
 from atari_music import stage12a
 from atari_music.cli import cli
 
+#: The archaeology reference replays the listening comparison is measured against.
+requires_reference_replays = pytest.mark.skipif(
+    not (stage12a.DEFAULT_ARCHAEOLOGY_DIR / "reports" / "trace_profile_comparisons").is_dir(),
+    reason="the archaeology reference replays are not present on this machine",
+)
+
 pytestmark = pytest.mark.experimental
 
 
@@ -141,6 +147,7 @@ class TestHypotheses:
         assert bundle["hypotheses"]["H1_decoration_preserves_composer_tuning"]["count"] >= 1
         assert bundle["hypotheses"]["H2_decoration_changes_the_sound"]["count"] >= 1
 
+    @requires_reference_replays
     def test_decoration_beats_replacement_against_the_reference_somewhere(
         self, bundle: Dict[str, Any]
     ) -> None:
@@ -151,6 +158,7 @@ class TestHypotheses:
 # 6. The listening package (Part 13)
 # ---------------------------------------------------------------------------
 class TestListeningPackage:
+    @requires_reference_replays
     def test_a_package_is_justified(self, bundle: Dict[str, Any]) -> None:
         assert bundle["listening"]["justified"] is True
 
@@ -166,6 +174,7 @@ class TestListeningPackage:
         b = stage12a.build_listening_package(bundle, out_dir=tmp_path / "b")
         assert a == b
 
+    @requires_reference_replays
     def test_the_wavs_and_template_exist(self, bundle: Dict[str, Any], tmp_path: Path) -> None:
         stage12a.build_listening_package(bundle, out_dir=tmp_path / "pkg")
         trials = stage12a.run_experiment()["listening"]

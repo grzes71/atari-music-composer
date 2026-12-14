@@ -23,6 +23,7 @@ from click.testing import CliRunner
 
 from atari_music import stage15, stage18, stage19, stage20, stage21
 from atari_music.cli import cli
+from conftest import require_archaeology_corpus
 
 pytestmark = pytest.mark.experimental
 
@@ -46,6 +47,7 @@ def bundle() -> Dict[str, Any]:
     the whole suite stays quick while every code path is still exercised. The full-corpus counts are
     asserted separately, from the audit, which is cheap.
     """
+    require_archaeology_corpus(stage21.DEFAULT_ARCHAEOLOGY_DIR)
     return stage21.run_analysis(historical_limit=4, control_limit=3, detail_limit=2)
 
 

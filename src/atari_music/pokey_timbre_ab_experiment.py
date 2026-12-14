@@ -799,8 +799,21 @@ def render_all(
 # ===========================================================================
 # 5. The artefacts.
 # ===========================================================================
-#: Pinned so a silent edit to the shared example cannot pass unnoticed.
+#: Pinned so a silent edit to the shared example cannot pass unnoticed. The value was taken
+#: from a Windows checkout, so it is the hash of the text with CRLF line endings; see
+#: :func:`composition_sha256`.
 COMPOSITION_SHA256 = "cb93bef054afbea9b7b4e96528d7ba41aa26b0472783b2e3c7f83f52b419ad36"
+
+
+def composition_sha256(path: Path = DEFAULT_COMPOSITION) -> str:
+    """SHA-256 of a text composition with its line endings normalised to CRLF.
+
+    Git stores the example with LF endings and checks it out with CRLF on Windows, so hashing
+    the raw bytes gives a different answer per platform for the same composition. Normalising
+    first makes the pin hold on every checkout while keeping the originally recorded value.
+    """
+    data = Path(path).read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def validation_checks(result: Mapping[str, Any]) -> List[Dict[str, Any]]:
@@ -928,7 +941,7 @@ def validation_checks(result: Mapping[str, Any]) -> List[Dict[str, Any]]:
     # 8. the source composition was not modified
     checks.append({
         "check": "examples/songs/Vaults-of-Nhyrmeth.dsl is unchanged",
-        "passed": hashlib.sha256(DEFAULT_COMPOSITION.read_bytes()).hexdigest() == COMPOSITION_SHA256,
+        "passed": composition_sha256(DEFAULT_COMPOSITION) == COMPOSITION_SHA256,
         "detail": f"sha256 {COMPOSITION_SHA256[:16]}…",
     })
 

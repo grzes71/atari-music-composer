@@ -33,6 +33,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
+from atari_music import research_paths
 from atari_music.ai.client import generate_music_from_composition
 from atari_music.ai.schema import (
     AICompositionDoc,
@@ -60,7 +61,7 @@ DEFAULT_BANK_DIR = REPO_ROOT / "tests" / "data" / "sound_profiles" / "bank"
 DEFAULT_REPORTS_DIR = REPO_ROOT / "reports"
 DEFAULT_STAGE12A_DIR = DEFAULT_REPORTS_DIR / "stage12a"
 DEFAULT_DOCS_DIR = REPO_ROOT / "docs"
-DEFAULT_ARCHAEOLOGY_DIR = Path(r"C:\Users\grzes\Documents\Projects\pokey-sound-architecture")
+DEFAULT_ARCHAEOLOGY_DIR = research_paths.default_archaeology_dir()
 
 ANALYSIS_VERSION = "stage12a/1"
 

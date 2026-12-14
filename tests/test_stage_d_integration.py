@@ -7,6 +7,8 @@ import wave
 from pathlib import Path
 
 import pytest
+
+from atari_music.player_budget import DEFAULT_MADS
 from click.testing import CliRunner
 
 from atari_music.ai.client import (
@@ -34,7 +36,7 @@ from atari_music.mads_exporter import SONG_FORMAT_VERSION, SONG_FORMAT_VERSION_2
 pytestmark = pytest.mark.core
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-MADS = REPO_ROOT / "tools" / "mads" / "mads.exe"
+MADS = DEFAULT_MADS
 
 
 # ===========================================================================

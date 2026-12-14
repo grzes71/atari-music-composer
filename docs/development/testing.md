@@ -50,9 +50,20 @@ pytest -m live
 asset is missing. Directories like `dataset/`, `music/`, `listening_test*/`, `experiments/`,
 `stage11_xex/`, `reports/`, generated stage reports, and `tools/` binaries (MADS, ASAP) are
 intentionally gitignored, so they will not exist in fresh checkouts. The result: the same test suite
-runs everywhere, skipping only work that is physically impossible, while CI
-([`release.yml`](https://github.com/grzes71/atari-music-composer/blob/main/.github/workflows/release.yml))
-executes `python -m pytest -m "core and not live" -q` after the classifier check.
+runs everywhere, skipping only work that is physically impossible.
+
+The research stages also read a historical trace corpus that lives outside the repository.
+`require_archaeology_corpus(path)` skips those tests when it is missing; set
+`ATARI_MUSIC_ARCHAEOLOGY_DIR` to the `pokey-sound-architecture` checkout to run them.
+
+CI runs in two places:
+
+* [`tests.yml`](https://github.com/grzes71/atari-music-composer/blob/main/.github/workflows/tests.yml)
+  runs on every pull request to `main`. It builds MADS from source for Linux, installs `py65`, and runs
+  the default `pytest` (everything except `live`), so the 6502 player and py65 parity tests run before a
+  merge.
+* [`release.yml`](https://github.com/grzes71/atari-music-composer/blob/main/.github/workflows/release.yml)
+  re-runs `python -m pytest -m "core and not live" -q` after the merge, before the release.
 
 ## The verification pyramid
 

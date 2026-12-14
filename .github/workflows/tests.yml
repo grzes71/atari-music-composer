@@ -1,0 +1,71 @@
+name: Tests
+
+# Runs the test suite on every pull request to main, before it can be merged.
+# The release workflow re-runs the core suite after the merge; this is the gate
+# that catches a regression while the pull request is still open.
+#
+# MADS is built from source for Linux so the 6502 player tests (assembly, size
+# budget, py65 parity with the Python frame model) run here instead of skipping.
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: pytest (core, audio and experimental)
+    runs-on: ubuntu-latest
+    env:
+      ATARI_MUSIC_MADS: ${{ github.workspace }}/tools/mads/mads
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install package with dev dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Restore MADS build
+        id: mads-cache
+        uses: actions/cache@v4
+        with:
+          path: tools/mads
+          key: mads-${{ runner.os }}-v1
+
+      - name: Build MADS from source
+        if: steps.mads-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fp-compiler
+          git clone --depth 1 https://github.com/tebe6502/Mad-Assembler.git "$RUNNER_TEMP/mads-src"
+          cd "$RUNNER_TEMP/mads-src"
+          fpc -Mdelphi -O3 mads.pas
+          mkdir -p "$GITHUB_WORKSPACE/tools/mads"
+          cp mads "$GITHUB_WORKSPACE/tools/mads/mads"
+
+      - name: Check MADS runs
+        run: |
+          test -x "$ATARI_MUSIC_MADS"
+          "$ATARI_MUSIC_MADS" 2>&1 | head -n 3 || true
+
+      - name: Verify test marker classification
+        run: python scripts/verify_test_classification.py
+
+      # Default markers: everything except live LLM tests. Research tests whose
+      # inputs are gitignored skip with a reason instead of failing.
+      - name: Run pytest
+        run: python -m pytest -q -rs

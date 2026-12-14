@@ -43,7 +43,7 @@ from atari_music.player_budget import (
 pytestmark = [pytest.mark.core, pytest.mark.audio]
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-MADS = REPO_ROOT / "tools" / "mads" / "mads.exe"
+MADS = DEFAULT_MADS
 ASAPCONV = REPO_ROOT / "tools" / "asap_all" / "asapconv.exe"
 PLAYER_ASM = REPO_ROOT / "src" / "atari_music" / "asm" / "player.asm"
 ROOT_PLAYER_ASM = REPO_ROOT / "player.asm"

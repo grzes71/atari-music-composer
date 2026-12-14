@@ -18,6 +18,21 @@ def require_local_artifact(path: Path) -> None:
         pytest.skip(f"local artifact not present (gitignored): {path}")
 
 
+def require_archaeology_corpus(arch_root: Path) -> None:
+    """Skip a research test when the historical POKEY trace corpus is not on this machine.
+
+    The corpus lives outside the repository (see ``atari_music.research_paths``); point
+    ``ATARI_MUSIC_ARCHAEOLOGY_DIR`` at it to run these tests.
+    """
+    from atari_music import research_paths
+
+    if not research_paths.archaeology_corpus_present(arch_root):
+        pytest.skip(
+            f"archaeology corpus traces not present under {arch_root} "
+            f"(set {research_paths.ARCHAEOLOGY_DIR_ENV})"
+        )
+
+
 def fake_xex_bytes(start: int = 0x4000, length: int = 17, run: int = 0x4000) -> bytes:
     """A well-formed XEX container, for tests that stub the assembler out.
 

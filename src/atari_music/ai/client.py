@@ -754,11 +754,15 @@ def build_xex_from_result(
             )
 
     # Locate MADS executable
-    if mads_bin:
-        mads_exe = Path(mads_bin)
-    else:
-        root = Path(__file__).resolve().parent.parent.parent.parent
-        mads_exe = root / "tools" / "mads" / "mads.exe"
+    from atari_music import player_budget
+
+    found_mads = player_budget.find_mads(mads_bin)
+    if found_mads is None:
+        raise FileNotFoundError(
+            "MADS assembler not found: pass --mads / mads_bin, set "
+            f"{player_budget.MADS_ENV}, place it in tools/mads/, or put mads on PATH"
+        )
+    mads_exe = found_mads
 
     if not mads_exe.exists():
         raise FileNotFoundError(f"MADS assembler not found at: {mads_exe}")

@@ -11,6 +11,8 @@ from typing import Tuple
 import numpy as np
 import pytest
 
+from atari_music.player_budget import DEFAULT_MADS
+
 from atari_music import pokey_hw, pokey_synth
 from atari_music.constants import (
     AUDCTL_15KHZ,
@@ -32,7 +34,7 @@ from atari_music.constants import (
 pytestmark = [pytest.mark.core, pytest.mark.audio]
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-MADS_EXE = REPO_ROOT / "tools" / "mads" / "mads.exe"
+MADS_EXE = DEFAULT_MADS
 ASAPCONV_EXE = REPO_ROOT / "tools" / "asap_all" / "asapconv.exe"
 SR = 44100
 FR = 50.0

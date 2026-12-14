@@ -1574,7 +1574,7 @@ def import_dsl_cmd(
 @click.option("--player-address", type=str, default="0x6000", help="Relocatable player address (hex or dec, e.g. 0x6000)")
 @click.option("--music-address", type=str, default="0x8000", help="Relocatable music data address (hex or dec, e.g. 0x8000)")
 @click.option("--zp-base", type=str, default="0x80", help="Zero-page base address (hex or dec, e.g. 0x80)")
-@click.option("--mads", type=click.Path(path_type=Path), default=Path("tools/mads/mads.exe"), help="Path to mads.exe")
+@click.option("--mads", type=click.Path(path_type=Path), default=None, help="Path to the MADS assembler (default: $ATARI_MUSIC_MADS, tools/mads/, or mads on PATH)")
 @click.option("--player-asm", type=click.Path(exists=True, path_type=Path), default=None, help="Path to player.asm (defaults to current directory or repository root)")
 @click.option(
     "--sound-bank",
@@ -1616,7 +1616,7 @@ def build_xex_cmd(
     player_address: str,
     music_address: str,
     zp_base: str,
-    mads: Path,
+    mads: Optional[Path],
     player_asm: Optional[Path],
     sound_bank: Optional[Path],
     profile_bindings: Optional[Path],
@@ -2171,7 +2171,7 @@ def validate_instruments_cmd(catalog_path: Optional[Path]) -> None:
 @click.option("--player-address", type=str, default="0x6000", help="Relocatable player address for XEX (default: 0x6000)")
 @click.option("--music-address", type=str, default="0x8000", help="Relocatable music data address for XEX (default: 0x8000)")
 @click.option("--zp-base", type=str, default="0x80", help="Zero-page base address for XEX (default: 0x80)")
-@click.option("--mads", type=click.Path(path_type=Path), default=Path("tools/mads/mads.exe"), help="Path to mads.exe for XEX compilation")
+@click.option("--mads", type=click.Path(path_type=Path), default=None, help="Path to the MADS assembler for XEX compilation (default: $ATARI_MUSIC_MADS, tools/mads/, or mads on PATH)")
 @click.option("--player-asm", type=click.Path(exists=True, path_type=Path), default=None, help="Optional explicit path to player.asm")
 def arrange_cmd(
     input_composition: Path,
@@ -2186,7 +2186,7 @@ def arrange_cmd(
     player_address: str,
     music_address: str,
     zp_base: str,
-    mads: Path,
+    mads: Optional[Path],
     player_asm: Optional[Path],
 ) -> None:
     """Re-arrange an existing composition JSON with new POKEY channel instruments without calling AI."""

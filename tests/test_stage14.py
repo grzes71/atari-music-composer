@@ -75,6 +75,18 @@ class TestDeterminism:
 # ---------------------------------------------------------------------------
 # 2. The listening evidence, decoded from the raw sheets
 # ---------------------------------------------------------------------------
+@pytest.mark.skipif(
+    not all(
+        (package / "manifest.json").is_file()
+        for package in (
+            stage14.DEFAULT_STAGE12A_PACKAGE,
+            stage14.DEFAULT_STAGE13A_PACKAGE,
+            stage14.DEFAULT_STAGE10A_PACKAGE,
+            stage14.DEFAULT_STAGE10B_PACKAGE,
+        )
+    ),
+    reason="the filled listening packages (gitignored examples/) are not present",
+)
 class TestListeningDecode:
     def test_stage12a_splits(self, bundle: Dict[str, Any]) -> None:
         decode = bundle["listening"]["stage12a"]

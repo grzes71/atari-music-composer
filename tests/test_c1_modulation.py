@@ -20,6 +20,8 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 import pytest
+
+from atari_music.player_budget import DEFAULT_MADS
 from click.testing import CliRunner
 
 from atari_music import ir, pokey_hw
@@ -47,7 +49,7 @@ pytestmark = [pytest.mark.core, pytest.mark.audio]
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PLAYER_COPIES = (REPO_ROOT / "player.asm", REPO_ROOT / "src" / "atari_music" / "asm" / "player.asm")
-MADS = REPO_ROOT / "tools" / "mads" / "mads.exe"
+MADS = DEFAULT_MADS
 REFERENCE_SONG = REPO_ROOT / "examples" / "songs" / "Vaults-of-Nhyrmeth.dsl"
 
 FRAMES_PER_TICK = 4
