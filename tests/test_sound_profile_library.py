@@ -96,8 +96,10 @@ STAGE9_BASELINE = {
 }
 #: The XEX baseline needs the real MADS assembler, which a fresh checkout does not have.
 #: Re-baselined with the Phase 1 WAV/player changes: the XEX embeds ``player.asm``, which grew
-#: from 1016 to 1144 bytes for the ADSR & muting fixes.
-STAGE9_XEX_BASELINE = "0d7214f142fbfad3948535abdb83161e8b4fdddb1fefc1fc48f6d89a706d48fc"
+#: from 1016 to 1144 bytes for the ADSR & muting fixes. Re-baselined again when CI first ran this
+#: test (MADS built from source on Linux): the Format v2 player (1785 bytes) had made the
+#: 1144-byte baseline stale, but no checkout with MADS had run the test since.
+STAGE9_XEX_BASELINE = "89ee9a2cd87de2fbdbd9faf690e7cd5b87f865f6231c0ba83d3abbc1aaa22ded"
 
 
 @pytest.fixture(scope="module")

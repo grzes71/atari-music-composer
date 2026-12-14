@@ -58,6 +58,7 @@ if str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from atari_music import stage15, xex_layout  # noqa: E402
+from atari_music.player_budget import DEFAULT_MADS  # noqa: E402
 from atari_music.ai.dsl import parse_music_dsl  # noqa: E402
 from atari_music.ai.schema import AICompositionDoc  # noqa: E402
 
@@ -65,7 +66,7 @@ EXPERIMENT_NAME = "examples_instrument_experiment"
 EXAMPLES_DIR = REPO_ROOT / "examples"
 DEFAULT_OUTPUT_DIR = REPO_ROOT / "build" / EXPERIMENT_NAME
 DEFAULT_LIBRARY = REPO_ROOT / "data" / "instrument_libraries" / "lead" / "v0.1"
-MADS_EXE = REPO_ROOT / "tools" / "mads" / "mads.exe"
+MADS_EXE = DEFAULT_MADS
 
 #: The composition ``character`` values that mean "this is a lead part".
 LEAD_CHARACTERS: Tuple[str, ...] = ("bright_lead", "dark_lead")

@@ -9,9 +9,10 @@ from typing import Any, Dict, List
 
 from atari_music.api import MusicGenerationResult, generate_music
 from atari_music.mads_exporter import export_mads_asm
+from atari_music.player_budget import DEFAULT_MADS
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-MADS_EXE = ROOT_DIR / "tools" / "mads" / "mads.exe"
+MADS_EXE = DEFAULT_MADS
 OUTPUT_DIR = ROOT_DIR / "stage11_xex"
 
 CONFIGS = [
