@@ -26,7 +26,13 @@ from atari_music.instruments import (
 )
 from atari_music.ir import IRInstrument, IRNote, IRPattern, IRSong
 from atari_music.mads_exporter import FormatVersionError, export_mads_asm
-from atari_music.studio import ExportService, InstrumentService, XexExportOptions, load_studio_composition
+from atari_music.studio import (
+    ExportService,
+    InstrumentService,
+    RenderService,
+    XexExportOptions,
+    load_studio_composition,
+)
 from conftest import require_local_artifact
 from test_xex_e2e_py65 import MADS_EXE, PLAYER_ASM, run_xex_in_py65
 
@@ -278,3 +284,68 @@ def test_arrange_song_accepts_kit_instruments() -> None:
     )
     assert arranged.metadata.format_version == 2
     assert any(inst.profile_id == "rhytmizer_snare" for inst in arranged.pokey_ir.instruments)
+
+
+def test_studio_offers_every_kit_drum_and_renders_it(tmp_path: Path) -> None:
+    """Studio's instrument picker is fed from the catalog: every drum must be offered and render."""
+    base = generate_music(profile="action", seed=7, uses_16bit_bass=False)
+    ir_path = tmp_path / "studio_comp.json"
+    base.save_json(ir_path)
+    state = load_studio_composition(ir_path)
+    svc = InstrumentService()
+    renderer = RenderService(svc)
+    try:
+        for iid in KIT_IDS:
+            cfg_v2 = state.baseline_config.model_copy(
+                update={"channel_instruments": {4: iid}, "target_backend": "xex_v2", "player_version": "auto"}
+            )
+            ev = svc.evaluate_arrangement(state, cfg_v2, include_catalog_options=True)
+            assert ev.is_valid is True, iid
+            assert ev.effective_format_version == 2
+            for ch in (1, 2, 3, 4):
+                opt = {o.instrument_id: o for o in ev.channels[ch].options}[iid]
+                assert opt.compatible is True and opt.family == "percussion"
+
+            cfg_v1 = cfg_v2.model_copy(update={"target_backend": "xex_v1", "player_version": "v1"})
+            opt_v1 = {o.instrument_id: o for o in svc.evaluate_arrangement(
+                state, cfg_v1, include_catalog_options=True
+            ).channels[4].options}[iid]
+            assert opt_v1.compatible is False and "core_v2_iter1" in (opt_v1.reason or "")
+
+            entry = renderer.render_preview(state, cfg_v2)
+            assert entry.format_version == 2 and entry.wav_path.is_file()
+    finally:
+        renderer.cleanup()
+
+
+def test_studio_picker_lists_kit_under_percussion(tmp_path: Path) -> None:
+    pytest.importorskip("PySide6")
+    import os
+
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QApplication
+
+    from atari_music.studio.ui.instrument_picker import InstrumentCatalogInspector
+
+    app = QApplication.instance() or QApplication([])
+    base = generate_music(profile="action", seed=11, uses_16bit_bass=False)
+    ir_path = tmp_path / "picker_comp.json"
+    base.save_json(ir_path)
+    state = load_studio_composition(ir_path)
+    svc = InstrumentService()
+    inspector = InstrumentCatalogInspector(svc.catalog)
+    ev = svc.evaluate_arrangement(
+        state,
+        state.baseline_config.model_copy(update={"target_backend": "xex_v2", "player_version": "auto"}),
+        include_catalog_options=True,
+    )
+    inspector.set_slot_evaluation(ev.channels[4])
+    inspector._family_filter.setCurrentIndex(inspector._family_filter.findData("percussion"))
+    app.processEvents()
+    rows = {inspector._list.item(i).data(Qt.ItemDataRole.UserRole): i for i in range(inspector._list.count())}
+    for iid in KIT_IDS:
+        assert iid in rows
+        inspector._list.setCurrentRow(rows[iid])
+        app.processEvents()
+        assert inspector._apply_btn.isEnabled() is True
