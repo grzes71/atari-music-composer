@@ -25,6 +25,7 @@ from click.testing import CliRunner
 from atari_music import stage10a
 from atari_music.ai.client import generate_music_from_composition
 from atari_music.cli import cli
+from conftest import require_local_artifact
 from atari_music.sound_profiles import apply_profile_binding, load_profile_binding, load_sound_profile_bank
 
 pytestmark = pytest.mark.experimental
@@ -156,6 +157,7 @@ class TestTheSixSongs:
 
     def test_an_edited_old_binding_is_refused(self, tmp_path: Path) -> None:
         """A binding edited since the experiment would silently change what 'old' means."""
+        require_local_artifact(STAGE9C_PACKAGE / "manifest.json")
         package = tmp_path / "package"
         package.mkdir()
         manifest = json.loads((STAGE9C_PACKAGE / "manifest.json").read_text(encoding="utf-8"))
@@ -481,6 +483,7 @@ class TestThePackage:
             assert all(trial.song == song.song for trial in trials if trial.song_trial_id == song.trial_id)
 
     def test_the_orientation_is_deterministic_and_seed_dependent(self) -> None:
+        require_local_artifact(STAGE9C_PACKAGE / "manifest.json")
         songs, _ = stage10a.recover_songs(STAGE9C_PACKAGE, SONGS_DIR)
         first = [trial.as_dict() for trial in stage10a.build_trials(songs, __import__("random").Random(7))]
         again = [trial.as_dict() for trial in stage10a.build_trials(songs, __import__("random").Random(7))]

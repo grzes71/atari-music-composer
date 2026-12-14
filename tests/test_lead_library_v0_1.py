@@ -44,6 +44,12 @@ README_PATH = LIBRARY_DIR / "README.md"
 BANK_DIR = REPO_ROOT / "tests" / "data" / "sound_profiles" / "bank"
 E30_DIR = REPO_ROOT / "experiments" / "experiment30"
 
+#: ``experiments/`` is gitignored, so the E26-E30 artefacts exist only on the machine that ran them.
+requires_experiments = pytest.mark.skipif(
+    not (E30_DIR / "manifest.json").is_file(),
+    reason="the E26-E30 artefacts (gitignored experiments/) are not present",
+)
+
 LIBRARY_SCHEMA = "atari-music/instrument-library/1"
 EVALUATION_SCHEMA = "atari-music/instrument-library-evaluation/1"
 LIBRARY_VERSION = "0.1"
@@ -99,6 +105,8 @@ def bank() -> Any:
 
 @pytest.fixture(scope="module")
 def e30_manifest() -> Dict[str, Any]:
+    if not (E30_DIR / "manifest.json").is_file():
+        pytest.skip("the Experiment 30 artefacts (gitignored experiments/) are not present")
     return json.loads((E30_DIR / "manifest.json").read_text(encoding="utf-8"))
 
 
@@ -293,6 +301,7 @@ class TestIdentity:
             assert reproducibility["status"] == "referenced_not_copied"
         assert not (LIBRARY_DIR / "profiles").exists()
 
+    @requires_experiments
     def test_every_experiment_reference_exists(
         self, library: Dict[str, Any], instruments: Dict[str, Any]
     ) -> None:
@@ -571,6 +580,7 @@ class TestEvaluation:
         assert "opinion" in caveats
         assert "real atari" in caveats
 
+    @requires_experiments
     def test_it_does_not_modify_the_experiment_30_artefacts(self) -> None:
         """The evaluation file is a transcription. The template must still be empty."""
         template = (E30_DIR / "evaluation_template.csv").read_text(encoding="utf-8").splitlines()
@@ -717,6 +727,7 @@ class TestProductionAndBankUntouched:
         assert len(e30_manifest["files"]) == 16
         assert len(list((E30_DIR / "audio").glob("*.wav"))) == 16
 
+    @requires_experiments
     def test_no_earlier_experiment_artefact_was_rewritten(self) -> None:
         """The library only reads E26-E30. Each experiment directory must still be present."""
         for name in ("experiment26", "experiment27", "experiment28", "experiment29", "experiment30"):

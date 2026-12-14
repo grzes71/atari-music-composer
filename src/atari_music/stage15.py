@@ -40,6 +40,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
+from atari_music import research_paths
 from atari_music import pokey_hw
 from atari_music.constants import (
     AUDCTL_15KHZ,
@@ -68,7 +69,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REPORTS_DIR = REPO_ROOT / "reports"
 DEFAULT_STAGE15_DIR = DEFAULT_REPORTS_DIR / "stage15"
 DEFAULT_DOCS_DIR = REPO_ROOT / "docs"
-DEFAULT_ARCHAEOLOGY_DIR = Path(r"C:\Users\grzes\Documents\Projects\pokey-sound-architecture")
+DEFAULT_ARCHAEOLOGY_DIR = research_paths.default_archaeology_dir()
 
 ANALYSIS_VERSION = "stage15/1"
 

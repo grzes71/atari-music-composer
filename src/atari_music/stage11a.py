@@ -18,6 +18,8 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from atari_music import research_paths
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 #: The published profile bank the composer consumes (read-only).
@@ -32,7 +34,7 @@ DEFAULT_STAGE10B_PACKAGE = REPO_ROOT / "examples" / "sound_profile_volume_contou
 #: Where the document is written.
 DEFAULT_DOCS_DIR = REPO_ROOT / "docs"
 #: The producer repository, read for the perceptual (7B) and playability (8C) evidence.
-DEFAULT_ARCHAEOLOGY_DIR = Path(r"C:\Users\grzes\Documents\Projects\pokey-sound-architecture")
+DEFAULT_ARCHAEOLOGY_DIR = research_paths.default_archaeology_dir()
 
 ANALYSIS_VERSION = "stage11a/1"
 

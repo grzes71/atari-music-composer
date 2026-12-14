@@ -23,6 +23,8 @@ from typing import Any, Dict, List
 
 import numpy as np
 import pytest
+
+from atari_music.player_budget import DEFAULT_MADS
 from click.testing import CliRunner
 
 from atari_music.ai.client import generate_music_from_composition, load_composition_dsl
@@ -82,12 +84,14 @@ EXPECTED_STATUS_TOTALS = {
 #: which touched the instrument table layout), and second for Phase 1 ADSR & muting fixes
 #: (which fixed the Attack/Decay/Release envelope math in ``pokey_hw.player_envelope_volumes``
 #: and grew ``player.asm`` by 128 bytes to 1144 bytes, leaving the exported ``.asm`` data hashes
-#: unchanged).
+#: unchanged). The WAV hashes were re-baselined a third time for the cycle-accurate POKEY
+#: synthesizer (commit 1015e95, Format v2), which changed every rendered sample but no exported
+#: byte. The ``.asm`` hashes are compared on CRLF-normalised text (see ``_text_sha256``).
 STAGE9_BINDING_PROFILES = ("pokey_ref_a8c81a84", "pokey_ref_3627798b")
 STAGE9_BASELINE = {
-    "vaults_profile.wav": "56e1938cc374368d7360d0f5dc71878f5c9e3230432e9209193b2ce8e5eb9c00",
+    "vaults_profile.wav": "f40ec5da2ad47c1d2c290745064bad756a66dd4e1b41d4b90c99615771fae93a",
     "vaults_profile.asm": "31abd33b1e82ae83462296148e233935479461992791c3137bb21ba7e997466e",
-    "vaults_default.wav": "17bf1ac570148650c1aa3b1f4819394ae2be29d8176d5c935d2b0b018b9dd1f7",
+    "vaults_default.wav": "c8fb9ca6a49a36e75ee1071be7646ab45a0de48da5c2382472300effe1459f50",
     "vaults_default.asm": "8971a9d89b937b57760f64daf9b529c1f09156dc723c56662609e301638a0190",
 }
 #: The XEX baseline needs the real MADS assembler, which a fresh checkout does not have.
@@ -113,6 +117,16 @@ def vaults_result(vaults_doc):
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _text_sha256(path: Path) -> str:
+    """SHA-256 of a text file with its line endings normalised to CRLF.
+
+    The ``.asm`` baselines were recorded on Windows, where the exporter writes CRLF. Hashing the
+    normalised text makes the same baseline hold on every platform.
+    """
+    data = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def _registry() -> Dict[str, Any]:
@@ -599,7 +613,7 @@ def test_the_stage_9_render_is_byte_identical_with_the_full_bank(tmp_path: Path)
     )
     assert result.exit_code == 0, result.output
     assert _sha256(bound_wav) == STAGE9_BASELINE["vaults_profile.wav"]
-    assert _sha256(bound_asm) == STAGE9_BASELINE["vaults_profile.asm"]
+    assert _text_sha256(bound_asm) == STAGE9_BASELINE["vaults_profile.asm"]
 
     default_wav = tmp_path / "vaults_default.wav"
     default_asm = tmp_path / "vaults_default.asm"
@@ -616,7 +630,7 @@ def test_the_stage_9_render_is_byte_identical_with_the_full_bank(tmp_path: Path)
     )
     assert result.exit_code == 0, result.output
     assert _sha256(default_wav) == STAGE9_BASELINE["vaults_default.wav"]
-    assert _sha256(default_asm) == STAGE9_BASELINE["vaults_default.asm"]
+    assert _text_sha256(default_asm) == STAGE9_BASELINE["vaults_default.asm"]
 
 
 def test_the_stage_9_xex_is_byte_identical_with_the_full_bank(tmp_path: Path) -> None:
@@ -624,7 +638,7 @@ def test_the_stage_9_xex_is_byte_identical_with_the_full_bank(tmp_path: Path) ->
 
     from unittest.mock import MagicMock
 
-    mads = REPO_ROOT / "tools" / "mads" / "mads.exe"
+    mads = DEFAULT_MADS
     player = REPO_ROOT / "player.asm"
     if not mads.exists() or not player.exists():
         pytest.skip("MADS assembler or player.asm not present in this checkout")

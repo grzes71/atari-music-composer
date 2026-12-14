@@ -18,6 +18,7 @@ from click.testing import CliRunner
 
 from atari_music import stage15
 from atari_music.cli import cli
+from conftest import require_archaeology_corpus
 
 requires_corpus = pytest.mark.skipif(
     not stage15.DEFAULT_ARCHAEOLOGY_DIR.is_dir()
@@ -28,6 +29,7 @@ requires_corpus = pytest.mark.skipif(
 
 @pytest.fixture(scope="module")
 def bundle() -> Dict[str, Any]:
+    require_archaeology_corpus(stage15.DEFAULT_ARCHAEOLOGY_DIR)
     return stage15.run_analysis()
 
 

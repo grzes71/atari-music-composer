@@ -28,6 +28,7 @@ from click.testing import CliRunner
 
 from atari_music import stage15, stage23, stage24
 from atari_music.cli import cli
+from conftest import require_archaeology_corpus
 
 pytestmark = pytest.mark.experimental
 
@@ -46,6 +47,7 @@ requires_control = pytest.mark.skipif(
 @pytest.fixture(scope="session")
 def corpora() -> Dict[str, Any]:
     """Both corpora, measured once, shared by every test that needs the records."""
+    require_archaeology_corpus(stage24.DEFAULT_ARCHAEOLOGY_DIR)
     return {
         "historical": stage24.load_historical_records(),
         "control": stage24.load_control_records(),
@@ -77,6 +79,7 @@ def sensitivity(corpora: Dict[str, Any], diagnostics: Dict[str, Any]) -> Dict[st
 @pytest.fixture(scope="session")
 def bundle() -> Dict[str, Any]:
     """One full run, with the reproducibility check on, shared by the artefact tests."""
+    require_archaeology_corpus(stage24.DEFAULT_ARCHAEOLOGY_DIR)
     return stage24.run_analysis()
 
 
@@ -778,6 +781,7 @@ class TestArtefactsAndDeterminism:
         assert "no music is generated" in manifest["stop_condition"]
         assert manifest["reproducibility"]["byte_identical"]
 
+    @requires_corpus
     def test_a_repeated_run_is_byte_identical(self, tmp_path: Path) -> None:
         first = stage24.run_analysis()
         second = stage24.run_analysis()
@@ -825,6 +829,7 @@ class TestReadOnlyAudit:
             assert relative in hashes
             assert hashes[relative], relative
 
+    @requires_corpus
     def test_the_audit_covers_the_traces_and_compositions(self) -> None:
         hashes = stage24.input_hashes()
         assert any(key.startswith("trace/") for key in hashes)
@@ -897,6 +902,7 @@ class TestCli:
         assert result.exit_code == 0, result.output
         assert "identifiable" in result.output.lower()
 
+    @requires_corpus
     def test_a_run_writes_its_artefacts(self, tmp_path: Path) -> None:
         reports = tmp_path / "r"
         docs = tmp_path / "d"

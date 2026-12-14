@@ -29,6 +29,7 @@ from click.testing import CliRunner
 
 from atari_music import stage15, stage23, stage24, stage25
 from atari_music.cli import cli
+from conftest import require_archaeology_corpus
 
 pytestmark = pytest.mark.experimental
 
@@ -47,6 +48,7 @@ requires_control = pytest.mark.skipif(
 @pytest.fixture(scope="session")
 def bundle() -> Dict[str, Any]:
     """One full run, with the reproducibility check on, shared by the artefact tests."""
+    require_archaeology_corpus(stage25.DEFAULT_ARCHAEOLOGY_DIR)
     return stage25.run_analysis()
 
 
@@ -721,6 +723,7 @@ class TestReadOnlyAudit:
             assert relative in hashes, relative
             assert hashes[relative], relative
 
+    @requires_corpus
     def test_the_audit_covers_the_traces_and_the_compositions(self) -> None:
         hashes = stage25.input_hashes()
         assert any(key.startswith("trace/") for key in hashes)
@@ -802,6 +805,7 @@ class TestCli:
         assert result.exit_code == 0, result.output
         assert "control corpus" in result.output.lower()
 
+    @requires_corpus
     def test_a_run_writes_its_artefacts(self, tmp_path: Path) -> None:
         reports = tmp_path / "r"
         docs = tmp_path / "d"

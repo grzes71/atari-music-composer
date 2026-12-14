@@ -21,11 +21,20 @@ import pytest
 
 from atari_music import pokey_octave_pulse_experiment as e27
 from scripts import build_experiment27_listening_page as builder
+from conftest import require_local_artifact
 
 pytestmark = pytest.mark.experimental
 
 LISTENING = builder.LISTENING_DIR
 EXPERIMENT = builder.EXPERIMENT_DIR
+
+#: The rendered Experiment 27 WAVs and the delivered listening package both live under the
+#: gitignored ``experiments/`` folder, so a fresh checkout has neither.
+requires_delivered = pytest.mark.skipif(
+    not (LISTENING / "index.html").is_file()
+    or not any(EXPERIMENT.glob("*.wav")),
+    reason="the Experiment 27 WAVs and listening package (gitignored experiments/) are not present",
+)
 
 #: Tokens that would tell a listener which clip is which, directly or by elimination.
 LEAKY_TOKENS = (
@@ -36,6 +45,7 @@ LEAKY_TOKENS = (
 
 
 def read_page() -> str:
+    require_local_artifact(LISTENING / "index.html")
     return (LISTENING / "index.html").read_text(encoding="utf-8")
 
 
@@ -61,6 +71,7 @@ def package(page: str) -> Dict[str, Any]:
 
 @pytest.fixture(scope="module")
 def manifest() -> Dict[str, Any]:
+    require_local_artifact(LISTENING / "manifest.json")
     return json.loads((LISTENING / "manifest.json").read_text(encoding="utf-8"))
 
 
@@ -83,6 +94,7 @@ class TestMapping:
             variants = sorted(c["variant"] for c in clips if c["score"] == score)
             assert variants == sorted(e27.VARIANT_ORDER)
 
+    @requires_delivered
     def test_every_clip_points_at_a_delivered_wav(self) -> None:
         for row in builder.build_mapping():
             assert row["source"] == e27.wav_filename(row["variant"], row["score"])
@@ -121,6 +133,7 @@ class TestBlinding:
         for row in manifest["clips"]:
             assert row["variant"] in e27.VARIANT_ORDER
 
+    @requires_delivered
     def test_the_clip_csv_template_has_no_variant_column(self) -> None:
         header = next(csv.reader((LISTENING / builder.CLIPS_CSV).open(encoding="utf-8")))
         assert "variant" not in header
@@ -129,6 +142,7 @@ class TestBlinding:
         assert "variant" not in package["clip_fields"]
         assert not any("variant" in field for field in package["summary_fields"])
 
+    @requires_delivered
     def test_the_readme_does_not_map_a_clip_to_a_variant(self) -> None:
         readme = (LISTENING / "README.md").read_text(encoding="utf-8")
         for row in builder.build_mapping():
@@ -221,6 +235,7 @@ class TestJavaScript:
 # ---------------------------------------------------------------------------
 # 5. the blinded audio
 # ---------------------------------------------------------------------------
+@requires_delivered
 class TestAudio:
     def test_twelve_clips_are_present(self) -> None:
         files = sorted((LISTENING / "audio").glob("*.wav"))
@@ -291,6 +306,7 @@ class TestTemplates:
 # ---------------------------------------------------------------------------
 # 7. the build is reproducible and writes nowhere else
 # ---------------------------------------------------------------------------
+@requires_delivered
 class TestBuild:
     def test_a_fresh_build_reproduces_the_delivered_package(self, tmp_path: Path) -> None:
         fresh = builder.build(tmp_path / "listening")

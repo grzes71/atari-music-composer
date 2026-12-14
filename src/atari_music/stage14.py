@@ -15,11 +15,13 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from atari_music import research_paths
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REPORTS_DIR = REPO_ROOT / "reports"
 DEFAULT_STAGE14_DIR = DEFAULT_REPORTS_DIR / "stage14"
 DEFAULT_DOCS_DIR = REPO_ROOT / "docs"
-DEFAULT_ARCHAEOLOGY_DIR = Path(r"C:\Users\grzes\Documents\Projects\pokey-sound-architecture")
+DEFAULT_ARCHAEOLOGY_DIR = research_paths.default_archaeology_dir()
 DEFAULT_STAGE12A_PACKAGE = REPO_ROOT / "examples" / "stage12a_listening"
 DEFAULT_STAGE13A_PACKAGE = REPO_ROOT / "examples" / "stage13a_listening"
 DEFAULT_STAGE10A_PACKAGE = REPO_ROOT / "examples" / "sound_profile_rebinding_10a"
