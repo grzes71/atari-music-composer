@@ -5,12 +5,31 @@
 * **Python `>= 3.10`**
 * **OS:** Windows, Linux, or macOS
 * **MADS assembler:** required only when compiling `.xex` binaries or running 6502 size/parity checks.
-  Download it from [mads.atari8.info](http://mads.atari8.info/). On Windows the expected location is
-  `tools/mads/mads.exe` inside your working copy — note that `tools/` is *not* part of the public
-  repository (it is gitignored), so place the executable there yourself or pass `--mads PATH` to the CLI.
-  On Linux/macOS provide `mads` on `PATH` or pass `--mads PATH`.
+  Download it from [mads.atari8.info](http://mads.atari8.info/). It is found in this order: `--mads PATH`,
+  the `ATARI_MUSIC_MADS` environment variable, `tools/mads/mads.exe` or `tools/mads/mads` in the current
+  directory (`tools/` is gitignored, so place the executable there yourself), then `mads` on `PATH`.
 
-## Python environment setup
+## Install a release wheel
+
+Every tagged release on the
+[Releases page](https://github.com/grzes71/atari-music-composer/releases) has a ready-made wheel.
+To install it together with the Studio GUI (replace `0.26.0` with the release you want):
+
+```bash
+pip install "atari_music[studio] @ https://github.com/grzes71/atari-music-composer/releases/download/v0.26.0/atari_music-0.26.0-py3-none-any.whl"
+```
+
+For a wheel file you downloaded yourself:
+
+```bash
+pip install "atari_music-0.26.0-py3-none-any.whl[studio]"
+```
+
+Leave out `[studio]` if you only need the command line. Then run `atari-music-studio` (optionally
+with a song path) for the GUI, or `atari-music` for the CLI. The example songs in `examples/` are
+not part of the wheel; download them from the repository if you want them.
+
+## Python environment setup (from source)
 
 ```bash
 git clone https://github.com/grzes71/atari-music-composer.git
@@ -106,5 +125,5 @@ python -m atari_music --version
 python -m atari_music list-instruments --target xex_v2
 ```
 
-You should see the installed version and the 16 curated SSOT catalog instruments. If both work, continue
+You should see the installed version and the 31 curated SSOT catalog instruments. If both work, continue
 with [Your First Composition](first-composition.md).

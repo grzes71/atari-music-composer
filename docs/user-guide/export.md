@@ -60,9 +60,9 @@ Hard guarantees, enforced per build ([`xex_layout.py`](https://github.com/grzes7
 [`player_budget.py`](https://github.com/grzes71/atari-music-composer/blob/main/src/atari_music/player_budget.py),
 [spec](../reference/xex-memory-layout.md)):
 
-* **Player budget** — `player.asm` code + BSS state must measure < 2048 bytes:
-  `atari_music.player_budget.measure_player_size` currently reports **1785 bytes** (263 bytes
-  headroom). The complete `.xex` file has no 2 KB cap.
+* **Player budget** — `player.asm` code + BSS state must measure < 2560 bytes (2048 bytes before
+  v0.25.0): `atari_music.player_budget.measure_player_size` currently reports **2129 bytes**
+  (431 bytes headroom). The complete `.xex` file has no size cap.
 * **Memory segment bounds** — every user load segment must lie strictly within `$0400–$BFFF`
   (`$A000–$BFFF` is allowed intentionally; OS kernel `$C000–$CFFF`, hardware I/O `$D000–$DFFF`,
   OS ROM `$E000–$FFFF`, Zero Page, stack, and OS vectors are forbidden).
