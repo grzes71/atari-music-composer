@@ -1,6 +1,26 @@
 # CHANGELOG
 
 
+## v0.26.0 (2026-12-14)
+
+### Features
+
+- **dsl**: Name catalog instruments with INSTRUMENT <id> catalog=<instrument_id>
+  ([`62e460f`](https://github.com/grzes71/atari-music-composer/commit/62e460fd860a8dd2d78d1ed3b318a669a04b66e5))
+
+The Music DSL can now pick any SSOT catalog instrument by its id (catalog= or cat=), filling
+  AIInstrumentDef.catalog_id. The composition compiler already builds such instruments from the
+  catalog with their behaviors, so DSL songs get the Rhytmizer kit, vibrato lead and chord
+  arpeggios, and import-dsl --player-version auto picks format v2 when they need it. Unknown ids are
+  refused by validation with the list of ids; dist/att/dec/sus/rel next to catalog= are refused
+  rather than silently ignored. The exporter round-trips catalog=, and the AI DSL prompt mentions
+  it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhnihGbsDVkrr4Z7oLo
+
+
 ## v0.25.0 (2026-12-14)
 
 ### Features
