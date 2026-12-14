@@ -1254,7 +1254,12 @@ def test_mads_export_percussion_consistency():
     assert f"${a4_audf:02x}" in ch1_lines[0]
     assert "$0c" in ch1_lines[0]
 
-    # Ch 2 note: A2 (110 Hz) -> hand-computed AUDF 254 ($fe), duration 8, volume 10 ($0a)
-    assert f"${expected_audf:02x}" in ch2_lines[0]
+    # Ch 2 note: the bass is Poly4 ($C0), which repeats every 15 divider periods, so its pitch is
+    # base / (15 * (AUDF + 1)). A2 (110 Hz) -> base / (15 * 110) = 38.4 -> period 38 (not a
+    # multiple of 3 or 5, so the LFSR does not stall) -> AUDF 37 ($25), 111.1 Hz. The pure-tone
+    # formula would give $FE, a stall divider about 2.9 octaves low.
+    poly4_period = round((1773447.0 / 28.0) / (15.0 * a2_hz))
+    assert poly4_period == 38 and poly4_period % 3 and poly4_period % 5
+    assert f"${poly4_period - 1:02x}" in ch2_lines[0]
     assert "$0a" in ch2_lines[0]
 

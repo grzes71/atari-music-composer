@@ -24,6 +24,7 @@ from atari_music.constants import (
 )
 from atari_music.ir import (
     frequency_to_audf_8bit,
+    note_audf_8bit,
     frequency_to_audf_16bit,
     midi_pitch_to_frequency,
     note_name_to_midi,
@@ -1029,7 +1030,7 @@ def analyze_composition(doc: AICompositionDoc) -> CompositionAnalysisReport:
                             low_d, hi_d = frequency_to_audf_16bit(freq)
                             audf_values.extend([low_d, hi_d])
                         else:
-                            audf_8 = frequency_to_audf_8bit(freq)
+                            audf_8 = note_audf_8bit(freq, dist_val)
                             audf_values.append(audf_8)
 
                             if audf_8 == 0:

@@ -280,9 +280,20 @@ class TestVariants:
 
     def test_the_bank_variants_leave_the_divider_alone(self, rendered: Dict[str, Any]) -> None:
         for context in e30.CONTEXT_ORDER:
-            for candidate in ("pure_sustain", "pure_pluck", "buzz_steady"):
+            for candidate in ("pure_sustain", "pure_pluck"):
                 difference = rendered["differences"][context][candidate]
                 assert ir.audf_column(e30.MELODIC_CHANNEL) not in difference["changed_columns"]
+
+    def test_the_poly4_variant_is_retuned_for_its_period(self, rendered: Dict[str, Any]) -> None:
+        """``buzz_steady`` binds ``$C0`` (Poly4), whose pitch is clock / (15 * period).
+
+        When Experiment 30 ran, the compiler tuned every 8-bit note with the pure-tone formula,
+        so this variant kept the baseline divider and sounded about 2.9 octaves low. Poly4 notes
+        are now tuned for their own period, so the divider column changes with the generator.
+        """
+        for context in e30.CONTEXT_ORDER:
+            difference = rendered["differences"][context]["buzz_steady"]
+            assert ir.audf_column(e30.MELODIC_CHANNEL) in difference["changed_columns"]
 
     def test_audctl_is_unchanged(self, rendered: Dict[str, Any]) -> None:
         for context in e30.CONTEXT_ORDER:

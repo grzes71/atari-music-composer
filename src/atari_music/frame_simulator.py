@@ -39,6 +39,8 @@ from atari_music.ir import (
     frequency_to_audf_16bit,
     frequency_to_audf_8bit,
     midi_pitch_to_frequency,
+    note_audf_8bit,
+    note_distortion,
     note_name_to_midi,
     plan_v2_pattern_streams,
     resolve_audctl_mode,
@@ -712,6 +714,7 @@ def _resolve_v1_channel_inst(
 
 def _symbolic_v1_streams(song: IRSong, audctl_val: int) -> Dict[int, Dict[int, List[int]]]:
     out: Dict[int, Dict[int, List[int]]] = {}
+    inst_by_id = {inst.id: inst for inst in song.instruments}
     for pat in song.patterns:
         ch_map: Dict[int, List[int]] = {}
         for ch in range(1, 5):
@@ -738,7 +741,13 @@ def _symbolic_v1_streams(song: IRSong, audctl_val: int) -> Dict[int, Dict[int, L
                     lo, _ = frequency_to_audf_16bit(midi_pitch_to_frequency(midi_val), audctl=audctl_val, channel=1)
                     raw.extend((pokey_hw.clamp_audf_for_tracker(lo), dur, 0))
                 else:
-                    raw.extend((pokey_hw.clamp_audf_for_tracker(frequency_to_audf_8bit(midi_pitch_to_frequency(midi_val), audctl=audctl_val, channel=ch)), dur, min(15, max(0, n.volume))))
+                    audf = note_audf_8bit(
+                        midi_pitch_to_frequency(midi_val),
+                        note_distortion(n, inst_by_id),
+                        audctl=audctl_val,
+                        channel=ch,
+                    )
+                    raw.extend((audf, dur, min(15, max(0, n.volume))))
             raw.append(0xFF)
             ch_map[ch] = raw
         out[pat.id] = ch_map

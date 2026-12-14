@@ -58,6 +58,14 @@ renders 50 Hz register frames to 16-bit PCM mono 44.1 kHz WAV by simulating the 
 * **16-bit channel joining** — `AUDCTL $10` (CH1 master + CH2 slave) and `$08` (CH3+CH4),
 * **non-linear resistor-ladder DAC** (`POKEY_DAC`) instead of a naive linear conversion.
 
+**Poly4 tuning.** A `$C0` (Poly4) note repeats every 15 divider periods, so it sounds at
+`clock / (15 × (AUDF + M))`, not the pure-tone `clock / (2 × (AUDF + M))`. The frame compiler and both
+exporters tune `$C0` notes with `pokey_hw.audf_for_poly4_8bit`, which picks the nearest period that is
+not a multiple of 3 or 5 (those stall the LFSR). At 64 kHz this reaches down to about 17 Hz; within
+MIDI 24–47 the played pitch is within 42 cents of the written note (median 13). Above C3 the steps get
+coarse (up to about 2 semitones near A4), so `$C0` suits bass lines rather than leads. Every other
+generator keeps the pure-tone formula.
+
 As of the XEX v2 promotion work, songs requiring v2 features automatically render through
 `simulate_ir_song_frames(..., format_version=2)`, so macros/pitch envelopes/program changes are audible
 in previews (WAV preview tiers are declared alongside the XEX targets in `instruments/runtime.py`).
