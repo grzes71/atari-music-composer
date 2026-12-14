@@ -12,6 +12,7 @@ They must not call the function under test to produce its own expectation.
 
 from __future__ import annotations
 
+import math
 import re
 
 import numpy as np
@@ -221,10 +222,13 @@ def test_audf_tracker_clamp():
 
 
 def test_ff_edge_wav_and_asm_agree():
-    """A2 (110 Hz) needs AUDF 287 -> clamped to $FE in BOTH paths (not $FF in one)."""
+    """A2 (110 Hz) needs AUDF 287 -> clamped to $FE in BOTH paths (not $FF in one).
+
+    Pure tone: Poly4 is tuned differently (see test_poly4_bass_is_tuned_for_its_period).
+    """
     song = IRSong(
         title="ff", frames_per_tick=4,
-        instruments=[IRInstrument(id=0, name="B", distortion=DISTORTION_4BIT_POLY)],
+        instruments=[IRInstrument(id=0, name="B", distortion=DISTORTION_PURE_TONE)],
         patterns=[IRPattern(id=0, rows=4, tracks={1: [IRNote(pitch="A-2", midi_pitch=45, duration=4, volume=10, instrument_id=0)]})],
         sequence=[0],
     )
@@ -754,8 +758,14 @@ def test_eight_bit_range_error_reports_the_detune_in_cents():
     assert info["cents"] == pytest.approx(910, abs=1)
 
 
-def _range_song(note_name: str, midi: int, ch: int = 2, uses_16bit: bool = False) -> IRSong:
-    inst = IRInstrument(id=0, name="Bass", distortion=DISTORTION_4BIT_POLY, role="bass")
+def _range_song(
+    note_name: str,
+    midi: int,
+    ch: int = 2,
+    uses_16bit: bool = False,
+    distortion: int = DISTORTION_PURE_TONE,
+) -> IRSong:
+    inst = IRInstrument(id=0, name="Bass", distortion=distortion, role="bass")
     return IRSong(
         title="range",
         frames_per_tick=4,
@@ -871,3 +881,34 @@ def test_16bit_slave_rest_uses_the_real_pattern_length(rows):
     assert re.search(rf"_pat_0_ch2:\n\s*\.byte \$00,\s*{rows},\s*\$00", asm), asm
     if rows != 32:
         assert ", 32, $00" not in asm
+
+
+def test_poly4_notes_are_never_flagged_as_out_of_range() -> None:
+    """Poly4 divides the clock by 15, so at 64 kHz it reaches ~17 Hz: D-2 is in range."""
+    assert find_pitch_range_issues(_range_song("D-2", 38, distortion=DISTORTION_4BIT_POLY)) == []
+
+
+@pytest.mark.parametrize("midi", [28, 33, 38, 45, 52, 57, 64])
+def test_poly4_bass_is_tuned_for_its_period(midi: int) -> None:
+    """$C0 notes use clock / (15 * period), avoid stall periods, and agree in WAV and ASM."""
+    song = IRSong(
+        title="poly4", frames_per_tick=4,
+        instruments=[IRInstrument(id=0, name="B", distortion=DISTORTION_4BIT_POLY)],
+        patterns=[IRPattern(id=0, rows=4, tracks={1: [
+            IRNote(midi_pitch=midi, duration=4, volume=10, instrument_id=0)
+        ]})],
+        sequence=[0],
+    )
+    frames = compile_ir_to_pokey_frames(song)
+    frame_audf = int(frames[0, 0])
+    asm = export_mads_asm(song)
+    m = re.search(r"_pat_0_ch1:\n\s*\.byte \$([0-9a-f]{2}),", asm)
+    assert m is not None
+    assert int(m.group(1), 16) == frame_audf
+
+    period = frame_audf + 1
+    assert period % 3 and period % 5, f"AUDF ${frame_audf:02X} stalls Poly4"
+    target_hz = 440.0 * 2.0 ** ((midi - 69) / 12.0)
+    played_hz = (1773447.0 / 28.0) / (15.0 * period)
+    # The nearest non-stalling period is never more than about a semitone away in this range.
+    assert abs(1200.0 * math.log2(played_hz / target_hz)) < 110.0

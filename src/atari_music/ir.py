@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Dict, List, Literal, Optional, Sequence, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Literal, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 from pydantic import BaseModel, Field, model_validator
@@ -354,6 +354,35 @@ def frequency_to_audf_8bit(
     return max(0, min(255, int(round(base_clock / (2.0 * freq_hz))) - 1))
 
 
+def note_distortion(note: "IRNote", inst_map: Mapping[int, "IRInstrument"]) -> int:
+    """The AUDC distortion a note sounds with: its own override, else its instrument's.
+
+    This is the rule the WAV frame compiler has always used; the exporters use it too so
+    that a note's divider is tuned for the generator it is actually played on.
+    """
+    if note.distortion is not None:
+        return int(note.distortion)
+    inst = inst_map.get(note.instrument_id)
+    return int(inst.distortion) if inst is not None else DISTORTION_PURE_TONE
+
+
+def note_audf_8bit(freq_hz: float, distortion: int, *, audctl: int = 0, channel: int = 1) -> int:
+    """Tracker AUDF (``$00..$FE``) for an 8-bit note, tuned for its generator.
+
+    Poly4 (``$C0``) repeats every 15 divider periods, so its pitch is
+    ``clock / (15 * (AUDF + M))``, not the pure-tone ``clock / (2 * (AUDF + M))``. Tuning it
+    with the pure-tone formula plays it about 2.9 octaves low and pins most bass notes on
+    ``$FE``, which is also a Poly4 stall divider (255 is a multiple of 3 and 5). Poly4 notes
+    therefore use :func:`atari_music.pokey_hw.audf_for_poly4_8bit`, which picks the closest
+    divider that does not stall. Every other generator keeps the pure-tone tuning.
+    """
+    if pokey_hw.decode_audc(int(distortion) & 0xE0) == pokey_hw.Waveform.POLY4:
+        return pokey_hw.audf_for_poly4_8bit(freq_hz, audctl=audctl, channel=channel)
+    return pokey_hw.clamp_audf_for_tracker(
+        frequency_to_audf_8bit(freq_hz, audctl=audctl, channel=channel)
+    )
+
+
 def frequency_to_audf_16bit(
     freq_hz: float,
     base_clock: float = PAL_64KHZ_CLOCK,
@@ -451,12 +480,16 @@ def find_pitch_range_issues(song: IRSong) -> List[Dict[str, Any]]:
     has a much wider range.
     """
     issues: List[Dict[str, Any]] = []
+    inst_by_id = {inst.id: inst for inst in song.instruments}
     for pat in song.patterns:
         for ch, notes in pat.tracks.items():
             if song.uses_16bit_bass and ch in (1, 2):
                 continue
             for note in notes:
                 if note.is_rest:
+                    continue
+                if pokey_hw.decode_audc(note_distortion(note, inst_by_id) & 0xE0) == pokey_hw.Waveform.POLY4:
+                    # Poly4 divides the clock by 15, not 2: at 64 kHz it reaches ~17 Hz.
                     continue
                 midi = note.midi_pitch
                 if midi is None and note.pitch:
@@ -636,9 +669,7 @@ def _render_note_to_frames(
                 frames[f_idx, 3] = (distortion & 0xE0) | vol  # AUDC2 (active)
         else:
             # Standard 8-bit channel
-            audf_val = pokey_hw.clamp_audf_for_tracker(
-                frequency_to_audf_8bit(current_freq, audctl=audctl, channel=ch)
-            )
+            audf_val = note_audf_8bit(current_freq, distortion, audctl=audctl, channel=ch)
             if modulating and vol:
                 audf_val = pokey_hw.octave_pulse_divider(audf_val, offset)
             frames[f_idx, audf_col] = audf_val
@@ -841,6 +872,7 @@ def plan_v2_pattern_streams(
     """
     init_ch = resolve_initial_channel_instruments(song)
     id_to_index = {inst.id: idx for idx, inst in enumerate(song.instruments)}
+    inst_by_id = {inst.id: inst for inst in song.instruments}
     audctl_val = resolve_audctl_mode(song)
     pattern_map = {p.id: p for p in song.patterns}
 
@@ -958,8 +990,8 @@ def plan_v2_pattern_streams(
                         audf = pokey_hw.clamp_audf_for_tracker(div_low)
                         vol = 0
                     else:
-                        audf = pokey_hw.clamp_audf_for_tracker(
-                            frequency_to_audf_8bit(freq, audctl=audctl_val, channel=ch)
+                        audf = note_audf_8bit(
+                            freq, note_distortion(note, inst_by_id), audctl=audctl_val, channel=ch
                         )
                         vol = min(15, max(0, int(note.volume)))
                     comment = f"{note.pitch or 'note'} ({dur} rows)"

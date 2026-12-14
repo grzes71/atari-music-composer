@@ -74,6 +74,8 @@ from atari_music.ir import (
     frequency_to_audf_16bit,
     frequency_to_audf_8bit,
     midi_pitch_to_frequency,
+    note_audf_8bit,
+    note_distortion,
     note_name_to_midi,
     plan_v2_pattern_streams,
     resolve_audctl_mode,
@@ -693,6 +695,7 @@ def export_mads_asm(
 
     # 2. Instruments Table (Channels 1..4)
     inst_map = {inst.id: inst for inst in song.instruments}
+    inst_by_id = inst_map
     ch_instruments: Dict[int, IRInstrument] = {}
     for ch in range(1, 5):
         ch_instruments[ch] = _find_channel_instrument(song, ch, inst_map)
@@ -814,8 +817,8 @@ def export_mads_asm(
                         audf = pokey_hw.clamp_audf_for_tracker(div_low)
                         vol = 0
                     else:
-                        audf = pokey_hw.clamp_audf_for_tracker(
-                            frequency_to_audf_8bit(freq, audctl=audctl_val, channel=ch)
+                        audf = note_audf_8bit(
+                            freq, note_distortion(note, inst_by_id), audctl=audctl_val, channel=ch
                         )
                         vol = min(15, max(0, note.volume))
 
