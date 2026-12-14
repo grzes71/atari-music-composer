@@ -1,6 +1,84 @@
 # CHANGELOG
 
 
+## v0.22.0 (2026-12-14)
+
+### Bug Fixes
+
+- **tests**: Skip research tests cleanly when their local inputs are missing
+  ([`e483bb5`](https://github.com/grzes71/atari-music-composer/commit/e483bb55159607eed470777d31ab5068581db31f))
+
+A fresh checkout's default pytest run had 47 failures and 258 errors, all in experimental tests that
+  read gitignored reports/, experiments/ or examples/ packages, or a hard-coded Windows trace corpus
+  path.
+
+- Read the archaeology corpus location from ATARI_MUSIC_ARCHAEOLOGY_DIR (new research_paths module),
+  keeping the old path as the default. - Add require_archaeology_corpus() and skip the shared corpus
+  fixtures and the tests that read local packages when they are absent. - Hash the shared Vaults
+  example and the exported .asm baselines on CRLF-normalised text, so Windows-recorded pins hold on
+  every platform. - Re-baseline the Stage 9 WAV hashes for the cycle-accurate synth (1015e95). -
+  Mark the E26 renderer-equivalence test as a strict xfail: production replaced the renderer that
+  experiment froze.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhnihGbsDVkrr4Z7oLo
+
+- **tests**: Skip the Stage 11 dungeon checks when the local XEX builds are absent
+  ([`ce3066d`](https://github.com/grzes71/atari-music-composer/commit/ce3066de1f9ec2fa512b164e4f1b824cf142a01d))
+
+The zero-page relocation half of the test runs with MADS alone; the dungeon and API halves read
+  stage11_xex/, which build_stage11_xex.py generates locally and git ignores.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhnihGbsDVkrr4Z7oLo
+
+- **tests**: Use the MADS locator in scripts and re-baseline the Stage 9 XEX
+  ([`f12316b`](https://github.com/grzes71/atari-music-composer/commit/f12316b64a13cce4b20882f133123fcae6ea9026))
+
+The first CI run with MADS found two failures:
+
+- scripts/verify_stage11_runtime.py (and four other scripts) still hard-coded tools/mads/mads.exe;
+  they now use player_budget.DEFAULT_MADS. - The Stage 9 XEX hash still expected the 1144-byte Phase
+  1 player. The Format v2 player (1785 bytes) changed it, but no checkout with MADS had run this
+  test since; re-baselined from the CI build.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhnihGbsDVkrr4Z7oLo
+
+### Continuous Integration
+
+- Run the test suite on pull requests with MADS and py65
+  ([`715dcd7`](https://github.com/grzes71/atari-music-composer/commit/715dcd729f7140e4ccd972907daecc7fd5b1b0ce))
+
+Until now tests ran only after a merge (release.yml), and never with MADS, so the 6502 player
+  assembly, size budget and py65 parity tests always skipped in CI. The new workflow builds MADS
+  from source for Linux, installs py65 (now a dev dependency) and runs the default pytest on every
+  pull request to main.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhnihGbsDVkrr4Z7oLo
+
+### Features
+
+- **toolchain**: Find MADS on every OS via --mads, env, tools/ or PATH
+  ([`4720aa7`](https://github.com/grzes71/atari-music-composer/commit/4720aa705660861293f1650b0c6f05b03a2dd22b))
+
+MADS was only looked up as tools/mads/mads.exe, a Windows path, so the CLI needed --mads and every
+  MADS-dependent test skipped on Linux and macOS.
+
+player_budget.find_mads() now searches --mads / mads_bin, the ATARI_MUSIC_MADS environment variable,
+  tools/mads/mads.exe or tools/mads/mads, then mads on PATH. The CLI, build_xex_from_result, the
+  Studio exporter and the tests all use it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhnihGbsDVkrr4Z7oLo
+
+
 ## v0.21.0 (2026-11-24)
 
 ### Features
