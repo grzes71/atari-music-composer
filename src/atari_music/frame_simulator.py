@@ -117,7 +117,6 @@ class _ChannelState:
     pitch_delta: int = 0
 
     vib_amp: int = 0
-    vib_wait: int = 0
     vib_phase: int = 0
     vib_cnt: int = 0
     glide_req: int = 0
@@ -244,19 +243,17 @@ def _step_channel_behavior(ch: _ChannelState, is_v2: bool) -> None:
             ch.glide_delta = ch.glide_delta + ch.glide_rate if -ch.glide_delta > ch.glide_rate else 0
 
     # 3. Delayed triangle vibrato
+    # Phase 0 is a zero offset, so the onset delay is folded into the first step's count.
     if ch.vib_amp != 0:
-        if ch.vib_wait != 0:
-            ch.vib_wait -= 1
-        else:
-            quarter = ch.vib_phase & 3
-            off = 0 if quarter == 0 else (ch.vib_amp if quarter == 2 else ch.vib_amp >> 1)
-            if ch.vib_phase & 4:
-                off = -off
-            ch.audf = _add_signed_clamp_u8(ch.audf, off)
-            ch.vib_cnt -= 1
-            if ch.vib_cnt == 0:
-                ch.vib_cnt = ch.vib_cfg & 0x0F
-                ch.vib_phase = (ch.vib_phase + 1) & 7
+        quarter = ch.vib_phase & 3
+        off = 0 if quarter == 0 else (ch.vib_amp if quarter == 2 else ch.vib_amp >> 1)
+        if ch.vib_phase & 4:
+            off = -off
+        ch.audf = _add_signed_clamp_u8(ch.audf, off)
+        ch.vib_cnt -= 1
+        if ch.vib_cnt == 0:
+            ch.vib_cnt = ch.vib_cfg & 0x0F
+            ch.vib_phase = (ch.vib_phase + 1) & 0xFF
 
     # 4. Transient Macro Engine
     if ch.macro_active and ch.macro_step_idx < len(ch.macro_steps):
@@ -334,9 +331,8 @@ def _trigger_note_on_channel(
         shift = ch.vib_cfg >> 4
         if shift:
             ch.vib_amp = max(1, ch.audf_base >> shift)
-            ch.vib_wait = ch.vib_delay
             ch.vib_phase = 0
-            ch.vib_cnt = ch.vib_cfg & 0x0F
+            ch.vib_cnt = (ch.vib_cfg & 0x0F) + ch.vib_delay
         if ch.macro_steps and ch.macro_steps[0][0] > 0:
             ch.macro_active = True
             ch.macro_step_idx = 0

@@ -226,9 +226,7 @@ load_inst_loop:
     sta ch_pitch_rem,x
     sta ch_pitch_delta,x
     sta ch_out_vol,x
-    sta ch_vib_amp,x
     sta ch_glide_req,x
-    sta ch_glide_delta,x
     sta ch_glide_from,x
     lda ch_dist,x
     sta ch_out_dist,x
@@ -516,16 +514,15 @@ advance_channel_loop:
 @setup_envelope:
     lda #1
     sta ch_mod_phase,x          ; the note's first frame carries its nominal divider
+    lda ch_glide_req,x          ; a GLIDE command applies to the next note or rest only
+    sta tmp_delta
     lda #0
+    sta ch_glide_req,x
     sta ch_macro_active,x       ; Clear prior note's transient/pitch state
     sta ch_pitch_rem,x
     sta ch_pitch_delta,x
     sta ch_vib_amp,x
     sta ch_glide_delta,x
-    lda ch_glide_req,x          ; a GLIDE command applies to the next note or rest only
-    sta tmp_delta
-    lda #0
-    sta ch_glide_req,x
 
     ; Check if note is Rest (AUDF == 0 or peak_vol == 0)
     lda ch_audf,x
@@ -606,12 +603,12 @@ advance_channel_loop:
 @vib_amp_ok:
     tya
     sta ch_vib_amp,x
-    lda ch_vib_delay,x
-    sta ch_vib_wait,x
     lda #0
     sta ch_vib_phase,x
-    lda ch_vib_cfg,x
-    and #$0F
+    lda ch_vib_cfg,x            ; phase 0 is a zero offset, so the delay simply
+    and #$0F                    ; lengthens the first step
+    clc
+    adc ch_vib_delay,x
     sta ch_vib_cnt,x
 @no_vib:
 
@@ -1009,12 +1006,12 @@ advance_channel_loop:
     sec
     sbc ch_glide_rate,x
     bcs @g_set
-    lda #0
-    beq @g_set
+    bcc @g_zero
 @g_up:
     clc
     adc ch_glide_rate,x
     bcc @g_set
+@g_zero:
     lda #0
 @g_set:
     sta ch_glide_delta,x
@@ -1023,19 +1020,14 @@ advance_channel_loop:
     ; 3. Delayed triangle vibrato: 0, A/2, A, A/2, 0, -A/2, -A, -A/2
     lda ch_vib_amp,x
     beq @after_vib
-    lda ch_vib_wait,x
-    beq @vib_run
-    dec ch_vib_wait,x
-    jmp @after_vib
-@vib_run:
-    lda ch_vib_phase,x
+    lda ch_vib_phase,x          ; only bits 0..2 are used, so the counter may wrap freely
     and #3
     beq @vib_step
     cmp #2
     beq @vib_full
     lda ch_vib_amp,x
     lsr
-    jmp @vib_sign
+    bpl @vib_sign               ; always (A <= 127)
 @vib_full:
     lda ch_vib_amp,x
 @vib_sign:
@@ -1059,11 +1051,7 @@ advance_channel_loop:
     lda ch_vib_cfg,x
     and #$0F
     sta ch_vib_cnt,x
-    lda ch_vib_phase,x
-    clc
-    adc #1
-    and #7
-    sta ch_vib_phase,x
+    inc ch_vib_phase,x
 @after_vib:
 
     ; 4. Transient Macro Engine (if active)
@@ -1158,28 +1146,16 @@ advance_channel_loop:
     bne @write_16bit
 
     ; --- Standard 8-bit Mode (All 4 channels independent) ---
-    ; Channel 1 (Bass)
+    ldx #0                      ; Channel 1 (Bass)
     lda ch_audf + 0
     sta AUDF1_REG
-    lda #0
-    ldy ch_mute_mask + 0
-    bne @mute_ch1
-    lda ch_out_vol + 0
-    beq @mute_ch1
-    ora ch_out_dist + 0
-@mute_ch1:
+    jsr channel_audc
     sta AUDC1_REG
 
-    ; Channel 2 (Counter / Harmony)
+    inx                         ; Channel 2 (Counter / Harmony)
     lda ch_audf + 1
     sta AUDF2_REG
-    lda #0
-    ldy ch_mute_mask + 1
-    bne @mute_ch2
-    lda ch_out_vol + 1
-    beq @mute_ch2
-    ora ch_out_dist + 1
-@mute_ch2:
+    jsr channel_audc
     sta AUDC2_REG
     jmp @write_ch3_ch4
 
@@ -1206,29 +1182,32 @@ advance_channel_loop:
     sta AUDC2_REG
 
 @write_ch3_ch4:
-    ; Channel 3 (Lead Melody)
+    ldx #2                      ; Channel 3 (Lead Melody)
     lda ch_audf + 2
     sta AUDF3_REG
-    lda #0
-    ldy ch_mute_mask + 2
-    bne @mute_ch3
-    lda ch_out_vol + 2
-    beq @mute_ch3
-    ora ch_out_dist + 2
-@mute_ch3:
+    jsr channel_audc
     sta AUDC3_REG
 
-    ; Channel 4 (Rhythm / Percussion / Ornament)
+    inx                         ; Channel 4 (Rhythm / Percussion / Ornament)
     lda ch_audf + 3
     sta AUDF4_REG
-    lda #0
-    ldy ch_mute_mask + 3
-    bne @mute_ch4
-    lda ch_out_vol + 3
-    beq @mute_ch4
-    ora ch_out_dist + 3
-@mute_ch4:
+    jsr channel_audc
     sta AUDC4_REG
+    rts
+.endp
+
+; =============================================================================
+; channel_audc
+; Returns A = AUDC byte for channel X: 0 when muted or silent, else dist | volume.
+; =============================================================================
+.proc channel_audc
+    lda #0
+    ldy ch_mute_mask,x
+    bne @done
+    lda ch_out_vol,x
+    beq @done
+    ora ch_out_dist,x
+@done:
     rts
 .endp
 
@@ -1314,9 +1293,8 @@ ch_macro_cnt    .byte 0, 0, 0, 0    ; frames remaining in current macro step
 ch_pitch_rem    .byte 0, 0, 0, 0    ; frames remaining in pitch envelope
 ch_pitch_delta  .byte 0, 0, 0, 0    ; current signed pitch AUDF delta
 ch_vib_amp      .byte 0, 0, 0, 0    ; vibrato amplitude for the current note (0 = off)
-ch_vib_wait     .byte 0, 0, 0, 0    ; frames left before vibrato starts
-ch_vib_phase    .byte 0, 0, 0, 0    ; vibrato step 0..7
-ch_vib_cnt      .byte 0, 0, 0, 0    ; frames left in the current vibrato step
+ch_vib_phase    .byte 0, 0, 0, 0    ; vibrato step (bits 0..2 used)
+ch_vib_cnt      .byte 0, 0, 0, 0    ; frames left in the current vibrato step (first: delay + rate)
 ch_glide_req    .byte 0, 0, 0, 0    ; rate from a pending GLIDE command (0 = none)
 ch_glide_rate   .byte 0, 0, 0, 0    ; glide speed in AUDF units per frame
 ch_glide_delta  .byte 0, 0, 0, 0    ; signed offset still to glide away
