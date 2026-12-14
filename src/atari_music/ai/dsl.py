@@ -487,7 +487,8 @@ def parse_music_dsl(text: str, validate: bool = True) -> AICompositionDoc:
                 raise DSLSyntaxError(f"{directive} requires at least one pattern identifier", line_number=line_idx, line_text=raw_line)
             sequence = list(args)
         elif directive == "INSTRUMENT":
-            # INSTRUMENT <id> [character=<name>] [dist=<hex|int>] [att=<int>] [dec=<int>] [sus=<int>] [rel=<int>]
+            # INSTRUMENT <id> [catalog=<instrument_id>] [character=<name>] [dist=<hex|int>]
+            #            [att=<int>] [dec=<int>] [sus=<int>] [rel=<int>]
             if not args:
                 raise DSLSyntaxError("INSTRUMENT directive requires an instrument ID", line_number=line_idx, line_text=raw_line)
             inst_id = args[0].lower()
@@ -498,6 +499,7 @@ def parse_music_dsl(text: str, validate: bool = True) -> AICompositionDoc:
             dec_val: Optional[int] = None
             sus_val: Optional[int] = None
             rel_val: Optional[int] = None
+            catalog_val: Optional[str] = None
 
             for param in args[1:]:
                 if "=" in param:
@@ -508,6 +510,10 @@ def parse_music_dsl(text: str, validate: bool = True) -> AICompositionDoc:
                         name_val = pv
                     elif pk in ("char", "character"):
                         char = pv.lower()
+                    elif pk in ("catalog", "cat", "catalog_id"):
+                        if not pv:
+                            raise DSLSyntaxError("catalog= needs a catalog instrument ID", line_number=line_idx, line_text=raw_line)
+                        catalog_val = pv.lower()
                     elif pk in ("dist", "distortion"):
                         try:
                             dist_val = int(pv[1:], 16) if pv.startswith("$") else (int(pv, 16) if pv.lower().startswith("0x") else int(pv))
@@ -526,11 +532,22 @@ def parse_music_dsl(text: str, validate: bool = True) -> AICompositionDoc:
                 else:
                     raise DSLSyntaxError(f"Expected key=value parameter in INSTRUMENT, got '{param}'", line_number=line_idx, line_text=raw_line)
 
+            if catalog_val is not None and any(
+                v is not None for v in (dist_val, att_val, dec_val, sus_val, rel_val)
+            ):
+                raise DSLSyntaxError(
+                    "catalog= takes the instrument's sound and envelope from the catalog; "
+                    "drop dist/att/dec/sus/rel or define a custom instrument instead",
+                    line_number=line_idx,
+                    line_text=raw_line,
+                )
+
             instruments_dict[inst_id] = AIInstrumentDef(
                 id=inst_id,
                 name=name_val or inst_id.capitalize(),
                 character=char,
                 distortion=dist_val,
+                catalog_id=catalog_val,
                 attack_frames=att_val,
                 decay_frames=dec_val,
                 sustain_vol=sus_val,
@@ -639,7 +656,13 @@ def export_music_dsl(doc: AICompositionDoc, include_lengths: bool = False) -> st
             parts = [f"INSTRUMENT {inst.id}"]
             if inst.name and inst.name != inst.id.capitalize():
                 parts.append(f'name="{inst.name}"')
+            if inst.catalog_id is not None:
+                parts.append(f"catalog={inst.catalog_id}")
             parts.append(f"character={inst.character}")
+            if inst.catalog_id is not None:
+                # The compiler takes sound and envelope from the catalog for these
+                lines.append(" ".join(parts))
+                continue
             if inst.distortion is not None:
                 parts.append(f"dist=${inst.distortion:02x}")
             if inst.attack_frames is not None:

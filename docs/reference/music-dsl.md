@@ -54,7 +54,7 @@ loop_dir       = "LOOP" integer ;
 sequence_dir   = "SEQUENCE" { identifier } ;
 
 instrument_def = "INSTRUMENT" identifier { param_pair } ;
-param_pair     = ( "character" | "dist" | "att" | "dec" | "sus" | "rel" | "name" ) "=" value ;
+param_pair     = ( "catalog" | "character" | "dist" | "att" | "dec" | "sus" | "rel" | "name" ) "=" value ;
 
 pattern_def    = pattern_hdr { channel_block } ;
 pattern_hdr    = "[PATTERN" identifier [ pattern_param ] "]" ;
@@ -81,6 +81,7 @@ volume         = integer ;  (* 0..15 *)
 * `LOOP <integer>`: Sequence index to loop back to (0-indexed).
 * `SEQUENCE <id1> <id2> ...`: Ordered playback sequence of pattern IDs.
 * `INSTRUMENT <id> character=<role> [dist=$XX] [att=N] [dec=N] [sus=N] [rel=N] [name="..."]`: Defines or overrides custom timbre and ADSR envelope.
+* `INSTRUMENT <id> catalog=<instrument_id> [name="..."]`: Uses an instrument from the SSOT catalog (`src/atari_music/instruments/catalog.json`) by its `instrument_id`, with its envelope and behavior (macro, vibrato, arpeggio). `cat=` is a short form. The catalog sets the sound and envelope, so `dist`/`att`/`dec`/`sus`/`rel` on the same line are refused rather than ignored. An unknown id is refused by validation, which lists the available ids. Instruments that need player v2 (for example `chord_arp_major`, `lead_pure_vibrato`, the Rhytmizer kit) make `import-dsl --player-version auto` export format v2. See [Instruments](../user-guide/instruments.md) for the list.
 * `[PATTERN <id> [length=N] [role=theme|contrast|fill]]`: Declares a pattern block.
 * `CH<1..4> [role] [V<vol>]`: Channel header setting the active channel, instrument timbre, and default volume (0..15).
 * `<pitch>/<duration>[:<accent_vol>]`: Note event (e.g. `C4/4`, `D#2/8:15`).
