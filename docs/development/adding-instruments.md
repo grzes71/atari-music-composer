@@ -78,7 +78,8 @@ If your sound needs a brand-new behavior, add a `behaviors` entry and set its
 | `core_v1` | static ADSR / octave pulse only |
 | `core_v2_iter1` | transient macros and pitch envelopes (XEX v2 + WAV) |
 | `wav_only` | preview-only sounds that the 6502 player cannot express |
-| `experimental_deferred` / `core_v2_iter2` | **blocked on all targets** — declare this only when the capability is intentionally not shipped yet |
+| `core_v2_iter2` | delayed vibrato (`vibrato: {delay_frames, depth 1..5, rate_frames}`) — `[OK]` on `xex_v2` and v2 `wav` |
+| `experimental_deferred` | **blocked on all targets** — declare this only when the capability is intentionally not shipped yet |
 
 Do not claim `core_v1` for a sound that needs macros — the runtime gating is per-tier and the studio
 checks delegate to it.

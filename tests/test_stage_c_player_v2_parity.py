@@ -365,10 +365,10 @@ def test_player_v2_runtime_safety_guards_invalid_opcode_inst_and_cmd_limit(tmp_p
         sequence=[0],
     )
 
-    # Patch CH2 stream with bad OPCODE=$02 -> CH2 stays silent while CH1 plays cleanly!
+    # Patch CH2 stream with bad OPCODE=$03 -> CH2 stays silent while CH1 plays cleanly!
     def _patch_bad_opcode(mpu, syms):
         ch2_addr = syms["song_data_pat_0_ch2"]
-        for off, b in enumerate((0x00, 0x00, 0x02, 0x00, 0xFF)):
+        for off, b in enumerate((0x00, 0x00, 0x03, 0x00, 0xFF)):
             mpu.memory[ch2_addr + off] = b
 
     frames_op, syms, _, mpu = _compile_and_run_py65(song, tmp_path, "guard_op", 4, patch_fn=_patch_bad_opcode)

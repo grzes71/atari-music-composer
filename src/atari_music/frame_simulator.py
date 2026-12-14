@@ -31,6 +31,7 @@ from atari_music.ir import (
     MACRO_NO_OFFSET,
     MAX_V2_INSTRUMENTS,
     MAX_V2_OPCODE,
+    OPCODE_GLIDE,
     OPCODE_PROGRAM_CHANGE,
     IRInstrument,
     IRMacroStep,
@@ -45,6 +46,7 @@ from atari_music.ir import (
     plan_v2_pattern_streams,
     resolve_audctl_mode,
     resolve_initial_channel_instruments,
+    vibrato_cfg_byte,
 )
 
 MAX_V2_PARSE_COMMANDS = 8
@@ -74,6 +76,8 @@ class _CompiledInstrument:
     pitch_start: int  # signed -127..127
     pitch_dur: int    # 0..15
     pitch_step: int   # signed -16..16
+    vib_delay: int = 0
+    vib_cfg: int = 0  # high nibble: divider shift (0 = off), low nibble: frames per step
 
 
 @dataclass
@@ -89,6 +93,8 @@ class _ChannelState:
     p_start: int = 0
     p_dur: int = 0
     p_step: int = 0
+    vib_delay: int = 0
+    vib_cfg: int = 0
 
     audf: int = 0
     audf_base: int = 0
@@ -109,6 +115,15 @@ class _ChannelState:
     macro_cnt: int = 0
     pitch_rem: int = 0
     pitch_delta: int = 0
+
+    vib_amp: int = 0
+    vib_wait: int = 0
+    vib_phase: int = 0
+    vib_cnt: int = 0
+    glide_req: int = 0
+    glide_rate: int = 0
+    glide_delta: int = 0
+    glide_from: int = 0
 
     # Stream cursor used during simulation: either memory address or list index
     ptr: int = 0
@@ -193,7 +208,7 @@ def _step_channel_envelope(ch: _ChannelState, tempo_divider: int, tick_counter: 
 
 
 def _step_channel_behavior(ch: _ChannelState, is_v2: bool) -> None:
-    """Apply C1 modulation + v2 pitch envelope + v2 transient macro for one frame."""
+    """Apply C1 modulation + v2 pitch envelope, glide, vibrato and transient macro for one frame."""
     ch.out_dist = ch.dist
     ch.out_vol = ch.cur_vol
 
@@ -220,7 +235,30 @@ def _step_channel_behavior(ch: _ChannelState, is_v2: bool) -> None:
         else:
             ch.pitch_delta = _clamp_s8(ch.pitch_delta + ch.p_step)
 
-    # 2. Transient Macro Engine
+    # 2. Glide toward the note's own divider
+    if ch.glide_delta != 0:
+        ch.audf = _add_signed_clamp_u8(ch.audf, ch.glide_delta)
+        if ch.glide_delta > 0:
+            ch.glide_delta = ch.glide_delta - ch.glide_rate if ch.glide_delta > ch.glide_rate else 0
+        else:
+            ch.glide_delta = ch.glide_delta + ch.glide_rate if -ch.glide_delta > ch.glide_rate else 0
+
+    # 3. Delayed triangle vibrato
+    if ch.vib_amp != 0:
+        if ch.vib_wait != 0:
+            ch.vib_wait -= 1
+        else:
+            quarter = ch.vib_phase & 3
+            off = 0 if quarter == 0 else (ch.vib_amp if quarter == 2 else ch.vib_amp >> 1)
+            if ch.vib_phase & 4:
+                off = -off
+            ch.audf = _add_signed_clamp_u8(ch.audf, off)
+            ch.vib_cnt -= 1
+            if ch.vib_cnt == 0:
+                ch.vib_cnt = ch.vib_cfg & 0x0F
+                ch.vib_phase = (ch.vib_phase + 1) & 7
+
+    # 4. Transient Macro Engine
     if ch.macro_active and ch.macro_step_idx < len(ch.macro_steps):
         _dur, m_flags, m_audc, m_audf = ch.macro_steps[ch.macro_step_idx]
         if m_flags & MACRO_FLAG_USE_STEP_DIST:
@@ -255,6 +293,8 @@ def _apply_instrument_to_channel(
     ch.p_start = inst.pitch_start
     ch.p_dur = inst.pitch_dur
     ch.p_step = inst.pitch_step
+    ch.vib_delay = inst.vib_delay
+    ch.vib_cfg = inst.vib_cfg
 
 
 def _trigger_note_on_channel(
@@ -268,6 +308,10 @@ def _trigger_note_on_channel(
     ch.macro_active = False
     ch.pitch_rem = 0
     ch.pitch_delta = 0
+    ch.vib_amp = 0
+    ch.glide_delta = 0
+    glide_rate = ch.glide_req  # a GLIDE command applies to the next note or rest only
+    ch.glide_req = 0
 
     if ch.audf == 0 or ch.peak_vol == 0:
         ch.env_phase = 0
@@ -283,6 +327,16 @@ def _trigger_note_on_channel(
         if ch.p_dur > 0:
             ch.pitch_rem = ch.p_dur
             ch.pitch_delta = ch.p_start
+        if glide_rate and ch.glide_from:
+            ch.glide_rate = glide_rate
+            ch.glide_delta = max(-127, min(127, ch.glide_from - ch.audf_base))
+        ch.glide_from = ch.audf_base
+        shift = ch.vib_cfg >> 4
+        if shift:
+            ch.vib_amp = max(1, ch.audf_base >> shift)
+            ch.vib_wait = ch.vib_delay
+            ch.vib_phase = 0
+            ch.vib_cnt = ch.vib_cfg & 0x0F
         if ch.macro_steps and ch.macro_steps[0][0] > 0:
             ch.macro_active = True
             ch.macro_step_idx = 0
@@ -404,6 +458,8 @@ def simulate_v2_binary_frames(
                     pitch_start=_s8(_soa(7, idx)),
                     pitch_dur=_soa(8, idx),
                     pitch_step=_s8(_soa(9, idx)),
+                    vib_delay=_soa(10, idx),
+                    vib_cfg=_soa(11, idx),
                 )
             )
 
@@ -458,6 +514,10 @@ def simulate_v2_binary_frames(
                         return
                     opcode = _u8_at(ch.ptr + 2)
                     param = _u8_at(ch.ptr + 3)
+                    if opcode == OPCODE_GLIDE:
+                        ch.glide_req = param
+                        ch.ptr += 4
+                        continue
                     if opcode != OPCODE_PROGRAM_CHANGE or param >= len(instruments):
                         _early_end_track(ch)
                         return
@@ -577,6 +637,7 @@ def simulate_ir_song_frames(
             p_s = int(pe.start_audf_delta) if (pe and pe.duration_frames > 0) else 0
             p_d = int(pe.duration_frames) if (pe and pe.duration_frames > 0) else 0
             p_st = int(pe.step_delta) if (pe and pe.duration_frames > 0) else 0
+            vib = inst.vibrato
             instruments.append(
                 _CompiledInstrument(
                     dist=int(inst.distortion) & 0xE0,
@@ -589,6 +650,8 @@ def simulate_ir_song_frames(
                     pitch_start=p_s,
                     pitch_dur=p_d,
                     pitch_step=p_st,
+                    vib_delay=int(vib.delay_frames) if vib else 0,
+                    vib_cfg=vibrato_cfg_byte(vib.depth, vib.rate_frames) if vib else 0,
                 )
             )
         init_map, raw_pat_streams = plan_v2_pattern_streams(song)
@@ -641,6 +704,10 @@ def simulate_ir_song_frames(
             if is_v2 and b0 == 0 and ch.ptr + 3 < len(buf) and buf[ch.ptr + 1] == 0:
                 opcode = buf[ch.ptr + 2]
                 param = buf[ch.ptr + 3]
+                if opcode == OPCODE_GLIDE:
+                    ch.glide_req = param
+                    ch.ptr += 4
+                    continue
                 if opcode != OPCODE_PROGRAM_CHANGE or param >= len(instruments):
                     ch.audf = ch.audf_base = ch.peak_vol = ch.cur_vol = ch.env_phase = 0
                     ch.macro_active = False

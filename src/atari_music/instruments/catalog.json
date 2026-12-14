@@ -593,6 +593,18 @@
       },
       "modulation_mode": "none",
       "allow_per_note_switch": true
+    },
+    {
+      "behavior_id": "beh_vibrato_lead_v2",
+      "version": 1,
+      "required_runtime_tier": "core_v2_iter2",
+      "vibrato": {
+        "delay_frames": 15,
+        "depth": 2,
+        "rate_frames": 1
+      },
+      "modulation_mode": "none",
+      "allow_per_note_switch": true
     }
   ],
   "instruments": [
@@ -1543,6 +1555,47 @@
         "source_kind": "curated_preset",
         "validation_status": "PLAYABLE",
         "notes": "50 Hz PAL VBI single-channel adaptation of Rhytmizer (MUNSIE, 1986) Wood Block (ref docs/reverse_engineering/instruments/rhytmizer_wood_block.json) via v2 transient macro (F0: AUDF=$07, AUDC=$85; F1+: vol=0). The 21 ms original fits one 20 ms frame; the CH1 layer (noise at AUDF=$07, volume 5) is kept and the identical-volume CH2 layer at AUDF=$14 is dropped. Requires format v2; incompatible with AUDCTL 15 kHz ($01)."
+      }
+    },
+    {
+      "instrument_id": "lead_pure_vibrato",
+      "display_name": "Pure Vibrato Lead (V2)",
+      "version": "1.0",
+      "family": "lead",
+      "intended_roles": [
+        "melody"
+      ],
+      "base_distortion": 160,
+      "envelope": {
+        "attack_frames": 2,
+        "decay_frames": 4,
+        "sustain_vol": 11,
+        "release_frames": 3,
+        "peak_vol": 15
+      },
+      "waveform_family": "pure",
+      "hardware_constraints": {
+        "divider_mode": "8bit",
+        "preferred_clock_hz": "64khz",
+        "required_audctl_bits": 0,
+        "forbidden_audctl_bits": 0,
+        "poly4_safe_tuning": false,
+        "midi_range": [
+          48,
+          96
+        ],
+        "channels_allowed": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "behavior_id": "beh_vibrato_lead_v2",
+      "provenance": {
+        "source_kind": "curated_preset",
+        "validation_status": "PLAYABLE",
+        "notes": "Pure-tone sustain lead with delayed vibrato played by the v2 player: 15 frames (300 ms) of steady pitch, then a 6.25 Hz triangle of about +-27 cents (depth level 2: divider >> 6). Requires format v2. Not yet checked by ear on ASAP or real hardware."
       }
     }
   ]

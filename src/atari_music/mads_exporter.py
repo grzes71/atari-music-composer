@@ -63,6 +63,7 @@ from atari_music.ir import (
     MAX_V2_INSTRUMENTS,
     MAX_V2_MACRO_STEPS,
     MAX_V2_OPCODE,
+    OPCODE_GLIDE,
     OPCODE_PROGRAM_CHANGE,
     IRInstrument,
     IRMacroStep,
@@ -80,6 +81,7 @@ from atari_music.ir import (
     plan_v2_pattern_streams,
     resolve_audctl_mode,
     song_requires_v2,
+    vibrato_cfg_byte,
 )
 
 logger = logging.getLogger(__name__)
@@ -169,10 +171,12 @@ def validate_v2_track_bytes(track_bytes: Sequence[int], instrument_count: int) -
             param = int(track_bytes[idx + 3])
             if opcode < 1 or opcode > MAX_V2_OPCODE:
                 raise StreamValidationError(f"unsupported v2 opcode 0x{opcode:02x} at offset {idx}")
-            if param < 0 or param >= instrument_count:
+            if opcode == OPCODE_PROGRAM_CHANGE and (param < 0 or param >= instrument_count):
                 raise StreamValidationError(
                     f"PROGRAM_CHANGE target inst={param} out of bounds 0..{instrument_count - 1} at offset {idx}"
                 )
+            if opcode == OPCODE_GLIDE and not (1 <= param <= 255):
+                raise StreamValidationError(f"GLIDE rate={param} out of 1..255 at offset {idx}")
             consecutive_cmds += 1
             if consecutive_cmds > MAX_V2_CONSECUTIVE_COMMANDS:
                 raise StreamValidationError(
@@ -257,6 +261,8 @@ def _validate_and_build_v2_tables(
                 raise StreamValidationError(f"instrument {inst.name!r} pitch duration {pe.duration_frames} out of 0..15")
             if not (-16 <= pe.step_delta <= 16):
                 raise StreamValidationError(f"instrument {inst.name!r} pitch step {pe.step_delta} out of -16..16")
+        if inst.vibrato is not None and inst.is_16bit:
+            raise StreamValidationError(f"instrument {inst.name!r}: vibrato needs an 8-bit channel")
 
     if song.initial_channel_instruments is not None:
         for ch in range(1, 5):
@@ -273,6 +279,10 @@ def _validate_and_build_v2_tables(
                     raise StreamValidationError("arpeggio_offsets are deferred past v2 Iter 1")
                 if n.slide_semitones != 0:
                     raise StreamValidationError("slide_semitones are deferred past v2 Iter 1")
+                if n.glide_rate and (audctl_val & AUDCTL_JOIN_1_2_16BIT) and ch in (1, 2):
+                    raise StreamValidationError(
+                        f"pattern {pat.id} ch {ch}: glide is not supported on the 16-bit CH1+CH2 pair"
+                    )
                 if not n.is_rest and n.instrument_id not in id_to_index:
                     raise StreamValidationError(
                         f"pattern {pat.id} ch {ch} references unknown instrument_id={n.instrument_id}"
@@ -367,6 +377,20 @@ def _validate_and_build_v2_tables(
         p_dur = int(pe.duration_frames) if pe and pe.duration_frames > 0 else 0
         p_step = (int(pe.step_delta) & 0xFF) if pe and pe.duration_frames > 0 else 0
         inst_flags = INST_FLAG_MOD_OCTAVE_PULSE if pokey_hw.is_octave_pulse(inst.modulation) else 0
+        vib = inst.vibrato
+        vib_delay = int(vib.delay_frames) if vib else 0
+        vib_cfg = vibrato_cfg_byte(vib.depth, vib.rate_frames) if vib else 0
+        if (audctl_val & AUDCTL_JOIN_1_2_16BIT) and vib is not None:
+            for pat in song.patterns:
+                for ch_n in (1, 2):
+                    if any(
+                        (not n.is_rest and n.instrument_id == inst.id)
+                        or (inst.id in n.pending_program_changes)
+                        for n in pat.tracks.get(ch_n, [])
+                    ):
+                        raise ModulationNotExpressibleError(
+                            f"instrument {inst.name!r} uses vibrato on 16-bit paired channel {ch_n}"
+                        )
         if (audctl_val & AUDCTL_JOIN_1_2_16BIT) and inst_flags & INST_FLAG_MOD_OCTAVE_PULSE:
             # Check whether this instrument is ever used on paired CH1+2
             for pat in song.patterns:
@@ -392,6 +416,8 @@ def _validate_and_build_v2_tables(
                 "p_start": p_start,
                 "p_dur": p_dur,
                 "p_step": p_step,
+                "vib_delay": vib_delay,
+                "vib_cfg": vib_cfg,
             }
         )
 
@@ -905,6 +931,8 @@ def _export_mads_asm_v2(
         ("inst_p_start", "p_start"),
         ("inst_p_dur", "p_dur"),
         ("inst_p_step", "p_step"),
+        ("inst_vib_delay", "vib_delay"),
+        ("inst_vib_cfg", "vib_cfg"),
     )
     for label_suffix, key in soa_fields:
         vals = ", ".join(f"${row[key]:02x}" for row in soa_rows)

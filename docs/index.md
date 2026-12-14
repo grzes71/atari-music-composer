@@ -70,9 +70,9 @@ the design.
 * The many **research stage commands** visible in `atari-music --help` (`analyze-stage15`…
   `analyze-stage25`, listening-test preparation, etc.) are experimental research tooling, kept separate
   from the production workflow.
-* The catalog currently holds **16 curated instruments**: 8 `core_v1` profiles (ADSR / octave pulse),
-  6 `core_v2_iter1` profiles (transient macros and pitch envelopes), and 2 explicitly **deferred**
-  experimental profiles. Deferred features (`core_v2_iter2`, 16-bit `CH3+CH4`, built-in SAP export) are
+* The catalog currently holds **29 curated instruments**: `core_v1` profiles (ADSR / octave pulse),
+  `core_v2_iter1` profiles (transient macros and pitch envelopes, including the Rhytmizer and CMC+
+  drums), a `core_v2_iter2` vibrato lead, and 2 explicitly **deferred** experimental profiles. Deferred features (arpeggios, 16-bit `CH3+CH4`, built-in SAP export) are
   intentionally blocked rather than silently unavailable — see
   [Technical Limitations](reference/limitations.md).
 * Only PAL 50 Hz timing is targeted. Compiling `.xex` binaries requires the external

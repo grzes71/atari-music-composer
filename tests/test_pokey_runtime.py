@@ -50,12 +50,12 @@ def test_target_capability_rejects_inconsistent_or_unimplemented_configs() -> No
             enabled_tiers=frozenset({"core_v1", "wav_only"}),
         )
 
-    # xex_v2 Iteration 1 is implemented for song_format_version=2 + {core_v1, core_v2_iter1},
-    # and still rejects v1, wav_only, core_v2_iter2, and experimental_deferred.
+    # xex_v2 is implemented for song_format_version=2 + {core_v1, core_v2_iter1, core_v2_iter2},
+    # and still rejects v1, wav_only, and experimental_deferred.
     v2_ok = TargetCapability(
         backend="xex_v2",
         song_format_version=2,
-        enabled_tiers=frozenset({"core_v1", "core_v2_iter1"}),
+        enabled_tiers=frozenset({"core_v1", "core_v2_iter1", "core_v2_iter2"}),
         is_implemented=True,
     )
     assert v2_ok == TARGET_V2_ITER1_XEX
@@ -71,13 +71,6 @@ def test_target_capability_rejects_inconsistent_or_unimplemented_configs() -> No
             backend="xex_v2",
             song_format_version=2,
             enabled_tiers=frozenset({"core_v1", "core_v2_iter1", "experimental_deferred"}),
-            is_implemented=True,
-        )
-    with pytest.raises(InvalidTargetCapabilityError):
-        TargetCapability(
-            backend="xex_v2",
-            song_format_version=2,
-            enabled_tiers=frozenset({"core_v1", "core_v2_iter1", "core_v2_iter2"}),
             is_implemented=True,
         )
     with pytest.raises(InvalidTargetCapabilityError):
@@ -118,12 +111,12 @@ def test_target_capability_rejects_inconsistent_or_unimplemented_configs() -> No
             is_implemented=False,
         )
 
-    # wav supports v1 {core_v1, wav_only} and v2 {core_v1, core_v2_iter1, wav_only},
-    # but still rejects core_v2_iter1 on v1 as well as core_v2_iter2 / experimental_deferred.
+    # wav supports v1 {core_v1, wav_only} and v2 {core_v1, core_v2_iter1, core_v2_iter2, wav_only},
+    # but still rejects core_v2_iter1 on v1 as well as experimental_deferred.
     wav_v2_ok = TargetCapability(
         backend="wav",
         song_format_version=2,
-        enabled_tiers=frozenset({"core_v1", "core_v2_iter1", "wav_only"}),
+        enabled_tiers=frozenset({"core_v1", "core_v2_iter1", "core_v2_iter2", "wav_only"}),
         is_implemented=True,
     )
     assert wav_v2_ok == TARGET_WAV_PREVIEW
@@ -132,13 +125,6 @@ def test_target_capability_rejects_inconsistent_or_unimplemented_configs() -> No
             backend="wav",
             song_format_version=1,
             enabled_tiers=frozenset({"core_v1", "core_v2_iter1"}),
-            is_implemented=True,
-        )
-    with pytest.raises(InvalidTargetCapabilityError):
-        TargetCapability(
-            backend="wav",
-            song_format_version=2,
-            enabled_tiers=frozenset({"core_v1", "core_v2_iter1", "core_v2_iter2"}),
             is_implemented=True,
         )
     with pytest.raises(InvalidTargetCapabilityError):
@@ -393,16 +379,19 @@ def test_wav_preview_accepts_all_six_core_v2_iter1_instruments_and_blocks_deferr
     assert rep_def_wav.is_compatible is False
     assert rep_def_wav.effective_audctl == 0
 
-    # core_v2_iter2 remains blocked on both TARGET_V2_ITER1_XEX and TARGET_WAV_PREVIEW
+    # core_v2_iter2 (vibrato) plays on the v2 player and its WAV preview, and is refused on v1
     iter2_beh = InstrumentBehavior(
         behavior_id="beh_vibrato_iter2_test",
         required_runtime_tier="core_v2_iter2",
     )
     lead_prof = catalog.get_profile("lead_pure_sustain")
-    for tgt in (TARGET_V1_XEX, TARGET_V2_ITER1_XEX, TARGET_WAV_PREVIEW):
+    st_v1, diags_v1 = POKEYRuntime.check_profile(lead_prof, iter2_beh, TARGET_V1_XEX, channel=3)
+    assert st_v1 == "DEFERRED_FEATURE"
+    assert any(d.code == "BEHAVIOR_NOT_IN_TARGET_TIER" and d.severity == "ERROR" for d in diags_v1)
+    for tgt in (TARGET_V2_ITER1_XEX, TARGET_WAV_PREVIEW):
         st_iter2, diags_iter2 = POKEYRuntime.check_profile(lead_prof, iter2_beh, tgt, channel=3)
-        assert st_iter2 == "DEFERRED_FEATURE"
-        assert any(d.code == "BEHAVIOR_NOT_IN_TARGET_TIER" and d.severity == "ERROR" for d in diags_iter2)
+        assert st_iter2 == "FULL_HARDWARE_V2_ITER1"
+        assert not any(d.severity == "ERROR" for d in diags_iter2)
 
 
 def test_profile_vs_behavior_separation_and_deferred_or_wav_only_gates(catalog: InstrumentCatalog) -> None:

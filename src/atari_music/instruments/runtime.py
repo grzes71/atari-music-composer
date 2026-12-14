@@ -79,9 +79,9 @@ def _validate_target_capability(target: TargetCapability) -> None:
     elif target.backend == "xex_v2":
         if target.song_format_version != 2:
             raise InvalidTargetCapabilityError("backend 'xex_v2' requires song_format_version == 2")
-        if not (target.enabled_tiers <= {"core_v1", "core_v2_iter1"}):
+        if not (target.enabled_tiers <= {"core_v1", "core_v2_iter1", "core_v2_iter2"}):
             raise InvalidTargetCapabilityError(
-                f"backend 'xex_v2' Iter 1 allows only core_v1/core_v2_iter1, got {sorted(target.enabled_tiers)!r}"
+                f"backend 'xex_v2' allows only core_v1/core_v2_iter1/core_v2_iter2, got {sorted(target.enabled_tiers)!r}"
             )
     elif target.backend == "asap":
         if target.is_implemented:
@@ -98,7 +98,7 @@ def _validate_target_capability(target: TargetCapability) -> None:
         allowed_wav = (
             {"core_v1", "wav_only"}
             if target.song_format_version == 1
-            else {"core_v1", "core_v2_iter1", "wav_only"}
+            else {"core_v1", "core_v2_iter1", "core_v2_iter2", "wav_only"}
         )
         if not (target.enabled_tiers <= allowed_wav):
             raise InvalidTargetCapabilityError(
@@ -118,7 +118,7 @@ TARGET_V1_XEX = TargetCapability(
 TARGET_V2_ITER1_XEX = TargetCapability(
     backend="xex_v2",
     song_format_version=2,
-    enabled_tiers=frozenset({"core_v1", "core_v2_iter1"}),
+    enabled_tiers=frozenset({"core_v1", "core_v2_iter1", "core_v2_iter2"}),
     is_implemented=True,
 )
 TARGET_WAV_V1_PREVIEW = TargetCapability(
@@ -130,7 +130,7 @@ TARGET_WAV_V1_PREVIEW = TargetCapability(
 TARGET_WAV_PREVIEW = TargetCapability(
     backend="wav",
     song_format_version=2,
-    enabled_tiers=frozenset({"core_v1", "core_v2_iter1", "wav_only"}),
+    enabled_tiers=frozenset({"core_v1", "core_v2_iter1", "core_v2_iter2", "wav_only"}),
     is_implemented=True,
 )
 TARGET_SAP_V1_PLANNED = TargetCapability(
@@ -374,7 +374,7 @@ def _status_from_results(
         return "BLOCKED_CONFLICT"
     if "wav_only" in tiers_used:
         return "WAV_PREVIEW_ONLY"
-    if "core_v2_iter1" in tiers_used or has_multi_instrument_channel:
+    if "core_v2_iter1" in tiers_used or "core_v2_iter2" in tiers_used or has_multi_instrument_channel:
         return "FULL_HARDWARE_V2_ITER1"
     return "FULL_HARDWARE_V1"
 

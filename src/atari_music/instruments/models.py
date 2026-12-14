@@ -163,12 +163,17 @@ class PitchEnvelopeSpec(BaseModel):
 
 
 class VibratoSpec(BaseModel):
-    """Declarative delayed vibrato parameters (deferred to second v2 iteration)."""
+    """Delayed triangle vibrato played by the v2 player (tier ``core_v2_iter2``).
+
+    ``depth`` is a level 1..5 (about 13, 27, 54, 108 and 216 cents of swing): the player
+    shifts the note's divider right by 7..3 bits, so the swing is pitch-independent.
+    ``rate_frames`` is frames per step of the 8-step cycle (1 = 6.25 Hz).
+    """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     delay_frames: int = Field(ge=0, le=63)
-    depth_audf: int = Field(ge=0, le=7)
+    depth: int = Field(ge=1, le=5)
     rate_frames: int = Field(ge=1, le=15)
 
 
@@ -235,7 +240,7 @@ class InstrumentBehavior(BaseModel):
                 "arpeggio_offsets and uses_hpf_xor must use required_runtime_tier='experimental_deferred' or 'wav_only'"
             )
         if self.vibrato is not None and self.required_runtime_tier in ("core_v1", "core_v2_iter1"):
-            raise ValueError("vibrato is deferred past iter1 and cannot target core_v1 or core_v2_iter1")
+            raise ValueError("vibrato requires required_runtime_tier='core_v2_iter2' (or later)")
         if (
             self.transient_macro is not None
             or self.pitch_envelope is not None

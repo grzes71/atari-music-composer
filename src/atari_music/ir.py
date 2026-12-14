@@ -36,6 +36,7 @@ if TYPE_CHECKING:
         InstrumentProfile,
         PitchEnvelopeSpec,
         TransientMacroStep,
+        VibratoSpec,
     )
 
 # ---------------------------------------------------------------------------
@@ -45,8 +46,9 @@ if TYPE_CHECKING:
 MAX_V2_INSTRUMENTS = 32
 MAX_V2_MACRO_STEPS = 8
 MAX_V2_CONSECUTIVE_COMMANDS = 4
-MAX_V2_OPCODE = 0x01
+MAX_V2_OPCODE = 0x02
 OPCODE_PROGRAM_CHANGE = 0x01
+OPCODE_GLIDE = 0x02
 MACRO_NO_OFFSET = 0xFF
 MACRO_END_MARKER = 0x00
 
@@ -54,6 +56,16 @@ MACRO_FLAG_AUDF_FIXED = 0x01
 MACRO_FLAG_USE_STEP_DIST = 0x02
 MACRO_FLAG_USE_VOL_OVERRIDE = 0x04
 INST_FLAG_MOD_OCTAVE_PULSE = 0x01
+V2_SOA_ROWS = 12
+
+# Vibrato depth levels 1..5 map to a right shift of the note's divider (amplitude = N >> shift,
+# at least 1). Each level roughly doubles the pitch swing: ~13, ~27, ~54, ~108, ~216 cents.
+VIBRATO_DEPTH_SHIFTS = {1: 7, 2: 6, 3: 5, 4: 4, 5: 3}
+
+
+def vibrato_cfg_byte(depth: int, rate_frames: int) -> int:
+    """Pack a vibrato depth level and rate into the v2 ``inst_vib_cfg`` byte."""
+    return (VIBRATO_DEPTH_SHIFTS[int(depth)] << 4) | (int(rate_frames) & 0x0F)
 
 
 class IREnvelope(BaseModel):
@@ -144,6 +156,24 @@ class IRPitchEnvelope(BaseModel):
         )
 
 
+class IRVibrato(BaseModel):
+    """Delayed triangle vibrato played by the v2 player on 8-bit channels.
+
+    ``depth`` is a level (1..5); the swing is the note's divider shifted right
+    (see ``VIBRATO_DEPTH_SHIFTS``), so it is about the same in cents at every pitch.
+    ``rate_frames`` is the number of 50 Hz frames per step of the 8-step cycle
+    (1 = 6.25 Hz, 2 = 3.1 Hz). ``delay_frames`` holds the pitch steady after the onset.
+    """
+
+    delay_frames: int = Field(default=0, ge=0, le=63)
+    depth: int = Field(ge=1, le=5)
+    rate_frames: int = Field(default=1, ge=1, le=15)
+
+    @classmethod
+    def from_spec(cls, spec: "VibratoSpec") -> "IRVibrato":
+        return cls(delay_frames=spec.delay_frames, depth=spec.depth, rate_frames=spec.rate_frames)
+
+
 class IRInstrument(BaseModel):
     """POKEY Instrument Definition (v1 static fields + v2 behavior metadata)."""
     id: int
@@ -153,6 +183,7 @@ class IRInstrument(BaseModel):
     envelope: IREnvelope = Field(default_factory=IREnvelope)
     macro: Optional[List[IRMacroStep]] = None
     pitch_envelope: Optional[IRPitchEnvelope] = None
+    vibrato: Optional[IRVibrato] = None
     behavior_id: Optional[str] = None
     vibrato_depth: int = 0
     vibrato_speed: int = 0
@@ -181,6 +212,7 @@ class IRInstrument(BaseModel):
         mod = pokey_hw.MODULATION_NONE
         macro_steps: Optional[List[IRMacroStep]] = None
         pitch_env: Optional[IRPitchEnvelope] = None
+        vibrato: Optional[IRVibrato] = None
         beh_id: Optional[str] = profile.behavior_id
         if behavior is not None:
             beh_id = behavior.behavior_id
@@ -192,6 +224,8 @@ class IRInstrument(BaseModel):
                 ]
             if behavior.pitch_envelope is not None:
                 pitch_env = IRPitchEnvelope.from_spec(behavior.pitch_envelope)
+            if behavior.vibrato is not None:
+                vibrato = IRVibrato.from_spec(behavior.vibrato)
 
         hc = profile.hardware_constraints
         audctl_bits = int(hc.required_audctl_bits) if hc.required_audctl_bits else None
@@ -203,6 +237,7 @@ class IRInstrument(BaseModel):
             envelope=env,
             macro=macro_steps,
             pitch_envelope=pitch_env,
+            vibrato=vibrato,
             behavior_id=beh_id,
             is_16bit=(hc.divider_mode in ("16bit_ch12", "16bit_ch34")),
             audctl=audctl_bits,
@@ -223,6 +258,9 @@ class IRNote(BaseModel):
     channel_role: str = "melody"
     is_rest: bool = False
     slide_semitones: int = 0
+    # v2: glide into this note from the channel's previous note, moving the divider by
+    # this many AUDF units per frame (0 = no glide). Emitted as an OPCODE_GLIDE command.
+    glide_rate: int = Field(default=0, ge=0, le=255)
     arpeggio_offsets: List[int] = Field(default_factory=list)
     pending_program_changes: Tuple[int, ...] = ()
 
@@ -795,6 +833,8 @@ def song_requires_v2(song: IRSong) -> List[str]:
             reasons.append(f"instrument {inst.name!r} carries a v2 transient macro")
         if inst.pitch_envelope is not None and inst.pitch_envelope.duration_frames > 0:
             reasons.append(f"instrument {inst.name!r} carries a v2 pitch envelope")
+        if inst.vibrato is not None:
+            reasons.append(f"instrument {inst.name!r} carries a v2 vibrato")
 
     init_ch = resolve_initial_channel_instruments(song)
     id_to_index = {inst.id: idx for idx, inst in enumerate(song.instruments)}
@@ -806,6 +846,8 @@ def song_requires_v2(song: IRSong) -> List[str]:
         cur_idx = init_ch[ch]
         for pat in song.patterns:
             for note in pat.tracks.get(ch, []):
+                if note.glide_rate and not note.is_rest:
+                    reasons.append(f"channel {ch} contains glide notes")
                 if note.pending_program_changes:
                     reasons.append(f"channel {ch} contains explicit PROGRAM_CHANGE commands")
                     non_legacy_used.update(
@@ -995,6 +1037,9 @@ def plan_v2_pattern_streams(
                         )
                         vol = min(15, max(0, int(note.volume)))
                     comment = f"{note.pitch or 'note'} ({dur} rows)"
+                if note.glide_rate and not note.is_rest and audf != 0:
+                    rate = int(note.glide_rate)
+                    events.append(("cmd", (0x00, 0x00, OPCODE_GLIDE, rate), f"GLIDE rate={rate}"))
                 events.append(("note", (audf, dur, vol), comment))
             events.append(("end", (0xFF,), "end of track"))
             ch_dict[ch] = events
@@ -1008,7 +1053,7 @@ def calculate_ir_binary_size(song: IRSong, format_version: int = 1) -> int:
 
     Matches the actual bytes emitted by :func:`atari_music.mads_exporter.export_mads_asm`:
     - v1: 6 B header + 25 B instrument block + sequence + unique pattern track tables & streams.
-    - v2: 6 B header + 8 B v2 inst header + 10*N B SoA tables + macro directory/pool + sequence + patterns.
+    - v2: 6 B header + 8 B v2 inst header + 12*N B SoA tables + macro directory/pool + sequence + patterns.
     """
     if format_version not in (1, 2):
         raise ValueError(f"unsupported format_version {format_version!r}; expected 1 or 2")
@@ -1030,7 +1075,7 @@ def calculate_ir_binary_size(song: IRSong, format_version: int = 1) -> int:
 
     # format_version == 2
     inst_count = max(1, len(song.instruments))
-    soa_bytes = 6 + 8 + 10 * inst_count
+    soa_bytes = 6 + 8 + V2_SOA_ROWS * inst_count
 
     unique_macros: Dict[Tuple[Tuple[int, int, int, int, int], ...], int] = {}
     macro_pool_bytes = 0
