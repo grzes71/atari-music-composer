@@ -1,6 +1,62 @@
 # CHANGELOG
 
 
+## v0.24.0 (2026-12-14)
+
+### Continuous Integration
+
+- Tolerate a failing third-party apt source when building MADS
+  ([`f00b9d8`](https://github.com/grzes71/atari-music-composer/commit/f00b9d89451853bb6545ae4b1c8192e9a1d2a645))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhnihGbsDVkrr4Z7oLo
+
+### Features
+
+- **player**: Delayed vibrato and per-note glide in format v2
+  ([`ee1340a`](https://github.com/grzes71/atari-music-composer/commit/ee1340a3dc5948f3ccd9f99170dff1cf35577b3e))
+
+Vibrato is an instrument behavior (tier core_v2_iter2): two new SoA rows (inst_vib_delay,
+  inst_vib_cfg) give a delay and a triangle whose amplitude is the note divider shifted right, so
+  each depth level swings by about the same interval at any pitch. Glide is a new track command
+  (OPCODE_GLIDE $02) that slides the next note in from the channel's previous sounding note at a set
+  rate. Both are mirrored in the Python frame model and refused on the 16-bit CH1+CH2 pair. Adds
+  lead_pure_vibrato to the catalog.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhnihGbsDVkrr4Z7oLo
+
+### Performance Improvements
+
+- **player**: Bound the SoA loader by X; record the new player size
+  ([`e3f5a92`](https://github.com/grzes71/atari-music-composer/commit/e3f5a92ae10a242ade1eab8a7eb74d8a07732577))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhnihGbsDVkrr4Z7oLo
+
+- **player**: Fit vibrato and glide under the 2048-byte player limit
+  ([`a9e11fa`](https://github.com/grzes71/atari-music-composer/commit/a9e11fa956fbb482387044c3b1cdb59194747d8a))
+
+Fold the vibrato delay into the first step's counter, let the phase counter wrap, share one AUDC
+  helper across the four channel writes, and trim the glide clamp and note-setup code.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhnihGbsDVkrr4Z7oLo
+
+### Testing
+
+- Re-baseline the Stage 9 XEX and record vibrato/glide cycle budgets
+  ([`dc866fc`](https://github.com/grzes71/atari-music-composer/commit/dc866fc4c4d17aa99332e745917f7fa6aebb5e18))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhnihGbsDVkrr4Z7oLo
+
+
 ## v0.23.0 (2026-12-14)
 
 ### Features
