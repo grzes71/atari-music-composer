@@ -140,6 +140,18 @@ class TransportBar(QFrame):
     def render_button(self) -> QPushButton:
         return self._render_btn
 
+    @property
+    def play_button(self) -> QPushButton:
+        return self._play_btn
+
+    @property
+    def pause_button(self) -> QPushButton:
+        return self._pause_btn
+
+    @property
+    def stop_button(self) -> QPushButton:
+        return self._stop_btn
+
     def set_rendering(self, busy: bool, status_text: Optional[str] = None) -> None:
         if busy:
             self._progress.setRange(0, 0)

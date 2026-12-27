@@ -2,6 +2,13 @@
 
 <!-- AGENT INSTRUCTIONS: Prepend new entries directly below this comment. Use format ## [YYYY-MM-DD] - [Brief Title] followed by a bulleted list of technical changes with relative paths. -->
 
+## [2026-12-27] - Studio Menu Bar and About Dialog
+
+- Added a `File` / `Playback` / `Help` menu bar in `MainWindow._build_menu_bar` ([src/atari_music/studio/ui/main_window.py](src/atari_music/studio/ui/main_window.py)). Entries that duplicate a button use `ButtonAction` ([src/atari_music/studio/ui/button_action.py](src/atari_music/studio/ui/button_action.py)), which clicks the button and follows its enabled state.
+- Added `AboutDialog` ([src/atari_music/studio/ui/about_dialog.py](src/atari_music/studio/ui/about_dialog.py)) with the package version and a link to the GitHub project.
+- Exposed `play_button`, `pause_button` and `stop_button` on `TransportBar` ([src/atari_music/studio/ui/transport_bar.py](src/atari_music/studio/ui/transport_bar.py)).
+- Added [tests/test_studio_menu.py](tests/test_studio_menu.py) and documented the menu in [docs/user-guide/studio.md](docs/user-guide/studio.md).
+
 ## [2026-12-14] - Rhytmizer Drum Kit in the Catalog
 
 - Added eight v2 transient-macro instruments to [src/atari_music/instruments/catalog.json](src/atari_music/instruments/catalog.json) (`20 -> 28` profiles, `14 -> 22` behaviors): `rhytmizer_bass_drum`, `rhytmizer_snare`, `rhytmizer_claps`, `rhytmizer_accent_hihat`, `rhytmizer_tom_high`, `rhytmizer_tom_mid`, `rhytmizer_tom_low`, `rhytmizer_wood_block`. Each is a 50 Hz single-channel adaptation of the matching trace in `docs/reverse_engineering/instruments/`; bass drum and snare reuse the prototype variants from [RHYTMIZER_DRUM_PROTOTYPE_REPORT.md](RHYTMIZER_DRUM_PROTOTYPE_REPORT.md). Sounds held back by the 124 Hz pure-tone floor or a dropped second channel are marked `PLAYABLE_WITH_LIMITATION`.

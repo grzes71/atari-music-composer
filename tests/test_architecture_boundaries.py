@@ -93,6 +93,8 @@ STUDIO_UI_MODULES: Set[str] = {
     "studio/ui/ab_panel",
     "studio/ui/audio_player",
     "studio/ui/xex_export_dialog",
+    "studio/ui/button_action",
+    "studio/ui/about_dialog",
 }
 
 #: Hidden LEGACY CLI commands (`@cli.command(..., hidden=True)`) permitted to lazy-import

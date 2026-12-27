@@ -41,6 +41,10 @@ Without a file argument, Studio opens with an empty workspace.
   `player.asm`), addresses (`player_address`, `music_address`, `$80..$F2` Zero Page base), and
   `xex_layout.validate_xex_layout()`, with same-volume staging and rollback so failed exports never
   damage existing files.
+* **Menu bar** — **File** (open `Ctrl+O`, revert, export XEX `Ctrl+E`, exit `Ctrl+Q`), **Playback**
+  (render preview `Ctrl+R`, play, pause/resume, stop) and **Help → About**, which shows the installed
+  version and a link to the GitHub project. Menu entries are available exactly when the matching
+  buttons are.
 * **Tabbed workspace** — the main window provides a tab-based workspace layout (playback, preset bar,
   panels) instead of stacking everything into one toolbar-driven surface.
 
