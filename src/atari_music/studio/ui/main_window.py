@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Deque, Dict, Literal, Optional, Set
 
 from PySide6.QtCore import QThreadPool, Qt, Signal
-from PySide6.QtGui import QCloseEvent
+from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -54,7 +54,9 @@ from atari_music.studio.presets import (
 )
 from atari_music.studio.renderer import RenderService
 from atari_music.studio.ui.ab_panel import ABComparisonPanel
+from atari_music.studio.ui.about_dialog import AboutDialog
 from atari_music.studio.ui.audio_player import AudioSinkBackend
+from atari_music.studio.ui.button_action import ButtonAction
 from atari_music.studio.ui.channel_strip import ChannelStripWidget
 from atari_music.studio.ui.instrument_picker import InstrumentCatalogInspector
 from atari_music.studio.ui.preset_bar import PresetBarWidget, SavePresetDialog
@@ -255,7 +257,43 @@ class MainWindow(QMainWindow):
         self._render_btn = self._transport.render_button
         root.addWidget(self._transport)
 
+        self._build_menu_bar()
         self._refresh_channel_selection_highlight()
+
+    def _build_menu_bar(self) -> None:
+        file_menu = self.menuBar().addMenu("&File")
+        open_action = ButtonAction("&Open Composition...", self._open_btn, self)
+        open_action.setShortcut(QKeySequence.StandardKey.Open)
+        file_menu.addAction(open_action)
+        file_menu.addAction(ButtonAction("&Revert Original", self._revert_btn, self))
+        file_menu.addSeparator()
+        export_action = ButtonAction("&Export XEX...", self._export_xex_btn, self)
+        export_action.setShortcut(QKeySequence("Ctrl+E"))
+        file_menu.addAction(export_action)
+        file_menu.addSeparator()
+        exit_action = QAction("E&xit", self)
+        exit_action.setMenuRole(QAction.MenuRole.QuitRole)
+        exit_action.setShortcut(QKeySequence("Ctrl+Q"))
+        exit_action.triggered.connect(self.close)
+        file_menu.addAction(exit_action)
+
+        playback_menu = self.menuBar().addMenu("&Playback")
+        render_action = ButtonAction("&Render Preview", self._transport.render_button, self)
+        render_action.setShortcut(QKeySequence("Ctrl+R"))
+        playback_menu.addAction(render_action)
+        playback_menu.addSeparator()
+        playback_menu.addAction(ButtonAction("&Play", self._transport.play_button, self))
+        playback_menu.addAction(ButtonAction("P&ause / Resume", self._transport.pause_button, self))
+        playback_menu.addAction(ButtonAction("&Stop", self._transport.stop_button, self))
+
+        help_menu = self.menuBar().addMenu("&Help")
+        about_action = QAction("&About", self)
+        about_action.setMenuRole(QAction.MenuRole.AboutRole)
+        about_action.triggered.connect(self._on_about_clicked)
+        help_menu.addAction(about_action)
+
+    def _on_about_clicked(self) -> None:
+        AboutDialog(self).exec()
 
     def _wrap_scroll_tab(self, content: QWidget) -> QScrollArea:
         scroll = QScrollArea()
