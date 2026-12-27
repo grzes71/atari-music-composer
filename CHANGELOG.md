@@ -1,6 +1,37 @@
 # CHANGELOG
 
 
+## v0.27.0 (2026-12-27)
+
+### Documentation
+
+- Add release-wheel install and bring README up to date with v0.26.0
+  ([`5652ed0`](https://github.com/grzes71/atari-music-composer/commit/5652ed0c785044cb1ed41b337fb582a34d55d7ed))
+
+- README and installation guide: install from the release wheel (with [studio]), running
+  atari-music-studio / atari-music, examples not in the wheel, MADS lookup - Instrument catalog: 31
+  profiles / 25 behaviors, Rhytmizer + CMC+ drums, core_v2_iter2 (vibrato, chord arpeggios), Poly4
+  bass tuning, glide - DSL: catalog= / cat= instrument names, remaining DSL gaps - Player budget
+  2560 B (measured 2129 B), v2 opcodes GLIDE/ARP_A/ARP_B - CI section (tests.yml PR gate building
+  MADS, release.yml wheel) - Remove stale stage11_xex reference and 0.13.0 version
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhmmzgopHgiFVdyL7G1
+
+### Features
+
+- **studio**: Add menu bar and About dialog
+  ([`a7db966`](https://github.com/grzes71/atari-music-composer/commit/a7db966461f2e22cdcc2b955fef2200cbbe06cf6))
+
+File, Playback and Help menus mirror the existing buttons and follow their enabled state. Help >
+  About shows the version and the GitHub project link.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+Claude-Session: https://claude.ai/code/session_012nYWhnEg3Y1yT6Qq7HYWHG
+
+
 ## v0.26.0 (2026-12-14)
 
 ### Features
